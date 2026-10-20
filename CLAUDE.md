@@ -6,7 +6,8 @@ Kapalıçarşı temalı sonsuz koşu oyunu (Expo + React Three Fiber). Mobile Ap
 
 | Kural | Ayrıntı |
 |---|---|
-| Sprint dışına çıkma | Sadece aktif sprintin görevlerini yap (`docs/SPRINTLER.md`). Yeni fikir gelirse "Sonraya" listesine ekle. |
+| Sprint dışına çıkma | Sadece aktif sprintin görevlerini yap (`docs/sprintler/sprint-N.md`). Yeni fikir gelirse `docs/SPRINTLER.md` "Sonraya" tablosuna ekle. |
+| Token tasarrufu | İlerleme için sadece `docs/DURUM.md` oku. Eski sprint raporlarını ve diğer sprint dosyalarını açma. |
 | Basit tut | Gereksiz soyutlama, fazladan dosya, "ileride lazım olur" kodu yok. En az kodla çalışan çözüm. |
 | Yeni paket | Eklemeden önce kullanıcıya sor, neden gerektiğini tek cümleyle söyle. Expo paketlerini `npx expo install` ile kur. |
 | Açıklamalar | Kısa tut. Uzun düz metin yerine tablo / madde kullan. |

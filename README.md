@@ -46,7 +46,9 @@ Proje sprint sprint ilerliyor. Plan ve durum: [docs/SPRINTLER.md](docs/SPRINTLER
 
 | Doküman | İçerik |
 |---|---|
-| [docs/SPRINTLER.md](docs/SPRINTLER.md) | Sprint planı ve durumları |
+| [docs/DURUM.md](docs/DURUM.md) | Projenin şu anki durumu (sabit boyutlu, her sprint sonunda yeniden yazılır) |
+| [docs/SPRINTLER.md](docs/SPRINTLER.md) | Sprint genel tablosu |
+| [docs/sprintler/](docs/sprintler/) | Her sprintin görevleri ayrı dosyada |
 | [docs/TASARIM.md](docs/TASARIM.md) | Sanat yönü, karakterler, sahne, ekranlar, sesler, kaynaklar |
 | [docs/TELEFONDA-CALISTIRMA.md](docs/TELEFONDA-CALISTIRMA.md) | Expo Go, development build, APK, TestFlight, App Store yolları |
 | [docs/LISANSLAR.md](docs/LISANSLAR.md) | Kullanılan model, ses, font lisansları |

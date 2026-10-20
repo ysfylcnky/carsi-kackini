@@ -8,8 +8,9 @@ Aşağıdaki adımları sırayla uygula. Bir adım başarısız olursa **push et
 
 ## 1. Aktif sprinti bul
 
-- `docs/SPRINTLER.md` içinde "🔄 Devam ediyor" olan sprinti bul → numarası **N**.
-- Yoksa dur ve kullanıcıya hangi sprintin bittiğini sor.
+- `docs/DURUM.md` → "Aktif sprint" satırından numarayı al → **N**.
+- Boşsa dur ve kullanıcıya hangi sprintin bittiğini sor.
+- Sadece `docs/DURUM.md` ve `docs/sprintler/sprint-N.md` dosyalarını oku. Eski raporları okuma.
 
 ## 2. Otomatik kontroller
 
@@ -21,15 +22,15 @@ Hepsini çalıştır ve sonucu tablo olarak göster:
 | Lint | `npx expo lint` |
 | Proje sağlığı | `npx expo-doctor` |
 | Commit edilmemiş değişiklik | `git status --short` |
-| Sprint görevleri | `docs/SPRINTLER.md` içindeki Sprint N kutuları |
-| "Bitti sayılır" maddeleri | Sprint N bölümündeki kriterler tek tek |
+| Sprint görevleri | `docs/sprintler/sprint-N.md` kutuları |
+| "Bitti sayılır" maddeleri | Aynı dosyadaki kriterler tek tek |
 
 - Hata varsa düzeltmeyi öner; kullanıcı onaylarsa düzelt ve `fix(sprint-N): ...` commit'i at.
-- Bitmemiş görev varsa kullanıcıya sor: bitirelim mi, yoksa bir sonraki sprinte mi devredelim?
+- Bitmemiş görev varsa kullanıcıya sor: bitirelim mi, yoksa sonraki sprinte mi devredelim?
 
 ## 3. Telefon testi (manuel)
 
-Sprint N'in "Telefonda test" listesini kullanıcıya göster (iPhone + Android). Kullanıcı **"test ettim"** demeden devam etme. Sorun bildirirse düzelt ve tekrar sor.
+`sprint-N.md` içindeki "Telefonda test" maddelerini kullanıcıya göster (iPhone + Android). Kullanıcı **"test ettim"** demeden devam etme. Sorun bildirirse düzelt ve tekrar sor.
 
 ## 4. Commit imza kontrolü
 
@@ -37,24 +38,17 @@ Sprint N'in "Telefonda test" listesini kullanıcıya göster (iPhone + Android).
 git log --format=%B origin/main..HEAD | grep -inE "co-authored-by|claude-session|generated with"
 ```
 
-(Uzak depo henüz yoksa `origin/main..HEAD` yerine tüm geçmişe bak.)
+(Uzak depo henüz yoksa tüm geçmişe bak.)
 
 - Çıktı boş olmalı. Değilse **push etme**; hangi commit'lerde olduğunu göster ve kullanıcının onayıyla push edilmemiş commit mesajlarını temizle.
 
 ## 5. Dokümanları güncelle
 
-- `docs/SPRINTLER.md`:
-  - Sprint N durumu → `✅ Tamamlandı (bitiş: YYYY-AA-GG)`
-  - Bitmeyen görevleri sonraki sprinte "Devreden" notuyla taşı.
-- `docs/sprint-raporlari/sprint-N.md` dosyasını oluştur:
+**a) Arşiv raporu** → `docs/sprint-raporlari/sprint-N.md` (sonradan hiçbir komut okumaz, kısa tut):
 
 ```markdown
 # Sprint N Raporu — <sprint adı>
-
-| | |
-|---|---|
-| Tarih | başlangıç → bitiş |
-| Durum | ✅ / ⚠️ kısmen |
+| Tarih | başlangıç → bitiş | Durum | ✅ / ⚠️ kısmen |
 
 ## Yapılanlar
 | Görev | Not |
@@ -72,7 +66,21 @@ git log --format=%B origin/main..HEAD | grep -inE "co-authored-by|claude-session
 (git log --oneline sprint-(N-1)..HEAD çıktısı)
 ```
 
-- Commit: `docs(sprint-N): sprint raporu ve plan güncellendi`
+**b) `docs/DURUM.md`'yi BAŞTAN YAZ** (sonuna ekleme yapma!):
+
+- Aynı başlıkları koru, toplam **~50 satırı geçmesin**.
+- "Oyunda şu an neler çalışıyor": en fazla 8 madde. Yeni özellikleri eski maddelerle **birleştirerek** yaz (örn. "Hareket: 3 şerit, zıplama, eğilme").
+- "Önemli teknik kararlar": en fazla 8 madde, sadece sonraki sprintlerde lazım olacaklar. Eskimiş kararı sil.
+- "Devreden görevler": sadece şu an açık olanlar.
+- "Bilinen hatalar": en fazla 5, çözülenleri sil.
+- Üstteki tablo: Son tamamlanan = N, Aktif = —, Sıradaki = N+1, tarih.
+
+**c) Diğerleri:**
+
+- `docs/SPRINTLER.md` tablosunda Sprint N → `✅ Tamamlandı (bitiş: YYYY-AA-GG)` (sadece o satır).
+- Bitmeyen görevleri `docs/sprintler/sprint-(N+1).md` başına "Devreden" başlığıyla taşı.
+
+Commit: `docs(sprint-N): sprint raporu ve durum güncellendi`
 
 ## 6. Tag ve push
 
@@ -81,8 +89,8 @@ git tag -a sprint-N -m "Sprint N tamamlandı"
 git push origin main --follow-tags
 ```
 
-- Uzak depo (`origin`) tanımlı değilse dur ve kullanıcıya GitHub repo adresini sor.
+- `origin` tanımlı değilse dur ve kullanıcıya GitHub repo adresini sor.
 
 ## 7. Özet
 
-Kısa bir tablo: commit sayısı, tamamlanan / devreden görev sayısı, kontrol sonuçları ve sıradaki sprintin adı (`/sprint N+1`).
+Kısa tablo: commit sayısı, tamamlanan / devreden görev sayısı, kontrol sonuçları, sıradaki komut (`/sprint N+1`).
