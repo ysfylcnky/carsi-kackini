@@ -1,0 +1,32 @@
+# Bağımlılıklar
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native (prebuild ile üretilir)
+/ios
+/android
+
+# Build çıktıları
+*.apk
+*.aab
+*.ipa
+
+# Ortam değişkenleri
+.env
+.env*.local
+
+# Claude Code kişisel ayarları
+.claude/settings.local.json
+
+# Referans görseller (sadece yerelde)
+assets/referans/
+
+# Sistem
+.DS_Store
+Thumbs.db
+*.log
