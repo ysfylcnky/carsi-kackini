@@ -8,6 +8,7 @@ import type { Girdi } from '@/oyun/Oyuncu';
 import { Sahne } from '@/oyun/Sahne';
 import { KAYDIRMA_ESIGI, ORTA_SERIT, SERITLER } from '@/oyun/sabitler';
 import { yeniKosu } from '@/oyun/Yol';
+import { HUD } from '@/ui/HUD';
 import { useOyun } from '@/store/oyun';
 
 export default function Oyun() {
@@ -67,6 +68,8 @@ export default function Oyun() {
       <GestureDetector gesture={kaydirma}>
         <View style={StyleSheet.absoluteFill} />
       </GestureDetector>
+
+      {(durum === 'oynuyor' || durum === 'durdu') && <HUD key={tur} kosu={kosu} ust={kenar.top} />}
 
       {durum === 'oynuyor' && (
         <Pressable style={[stiller.duraklat, { top: kenar.top + 12 }]} onPress={useOyun.getState().durdur} hitSlop={12}>

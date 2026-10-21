@@ -58,6 +58,9 @@ export const ALTIN = {
   donmeHizi: 3, // rad/sn
 };
 
+export const ALTIN_PUANI = 10; // skor = metre + altın × bu
+export const skorHesapla = (mesafe: number, altin: number) => Math.floor(mesafe) + altin * ALTIN_PUANI;
+
 export const KAMERA = {
   yukseklik: 3.5,
   geriMesafe: 6, // oyuncunun ne kadar arkasında

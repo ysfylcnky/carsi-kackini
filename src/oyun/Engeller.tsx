@@ -68,7 +68,7 @@ export function Engeller({ kosu, oyuncu, altinKoy }: Props) {
       if (!kutu.visible) continue;
       kutu.position.z += adim;
       if (carpisiyor(oyuncu.current, kutu, kutu.position.z - adim)) {
-        useOyun.getState().bitir(kosu.current.mesafe);
+        useOyun.getState().bitir(kosu.current.mesafe, kosu.current.altin);
         return;
       }
       if (kutu.position.z > ARKA_SINIR) kutu.visible = false;
