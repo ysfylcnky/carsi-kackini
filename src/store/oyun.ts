@@ -45,6 +45,7 @@ export const useOyun = create<OyunStore>((set, get) => ({
   durdur: () => set({ durum: 'durdu' }),
   devam: () => set({ durum: 'oynuyor' }),
   bitir: (mesafe, altin) => {
+    if (get().durum === 'bitti') return; // ikinci çağrı rekoru zaten yazılmış sanıp "yeni rekor"u silmesin
     const skor = skorHesapla(mesafe, altin);
     const yeniRekor = skor > get().rekor;
     const rekor = Math.max(skor, get().rekor);
