@@ -26,6 +26,10 @@ export default function Oyun() {
   const kosu = useRef(yeniKosu());
   const [tur, setTur] = useState(0);
   const sonMesafe = useOyun((s) => s.sonMesafe);
+  const sonAltin = useOyun((s) => s.sonAltin);
+  const sonSkor = useOyun((s) => s.sonSkor);
+  const yeniRekor = useOyun((s) => s.yeniRekor);
+  const rekor = useOyun((s) => s.rekor);
 
   function tekrarOyna() {
     girdi.current = { serit: ORTA_SERIT, zipla: false, egil: false };
@@ -89,7 +93,11 @@ export default function Oyun() {
       {durum === 'bitti' && (
         <View style={stiller.perde}>
           <Text style={stiller.baslik}>Yakalandın!</Text>
-          <Text style={stiller.mesafe}>{Math.floor(sonMesafe)} m</Text>
+          {yeniRekor && <Text style={stiller.yeniRekor}>Yeni rekor!</Text>}
+          <Text style={stiller.skor}>{sonSkor}</Text>
+          <Text style={stiller.ayrinti}>
+            {Math.floor(sonMesafe)} m · ● {sonAltin} · Rekor: {rekor}
+          </Text>
           <Pressable style={stiller.buton} onPress={tekrarOyna}>
             <Text style={stiller.butonYazi}>Tekrar oyna</Text>
           </Pressable>
@@ -119,5 +127,7 @@ const stiller = StyleSheet.create({
   buton: { backgroundColor: '#A8322D', paddingHorizontal: 48, paddingVertical: 16, borderRadius: 12 },
   butonYazi: { fontSize: 24, fontWeight: 'bold', color: '#fff' },
   ikincilButon: { backgroundColor: '#1F6FA8' },
-  mesafe: { fontSize: 48, fontWeight: 'bold', color: '#fff' },
+  skor: { fontSize: 48, fontWeight: 'bold', color: '#fff' },
+  ayrinti: { fontSize: 18, color: '#E8D9B5' },
+  yeniRekor: { fontSize: 28, fontWeight: 'bold', color: '#fff', backgroundColor: '#1F6FA8', paddingHorizontal: 16, paddingVertical: 4, borderRadius: 8 },
 });

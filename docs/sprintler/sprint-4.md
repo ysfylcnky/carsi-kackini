@@ -6,7 +6,7 @@
 - [x] Skor = mesafe + altın; ekranda HUD (skor, altın sayısı).
 - [x] Rekor ve toplam altın AsyncStorage'a kaydedilsin.
 - [x] **Kovalayan mantığı:** yandan sürtünme (tam çarpma değil) → oyuncu sendeler, halıcı amca (şimdilik kutu) yaklaşır; birkaç saniye içinde ikinci sürtünme → yakalandın. Süre geçerse halıcı geride kalır.
-- [ ] Oyun bitti ekranında "Yeni rekor!" gösterimi.
+- [x] Oyun bitti ekranında "Yeni rekor!" gösterimi.
 - [ ] Hız / engel / altın değerlerini tek dosyada topla (`src/oyun/sabitler.ts`) ve dengele.
 
 **Bitti sayılır:**
