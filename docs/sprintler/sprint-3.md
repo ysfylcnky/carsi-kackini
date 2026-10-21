@@ -9,7 +9,7 @@
 - [x] Engel üretici: her satırda **en az bir geçilebilir şerit** garanti.
 - [x] Engeller de nesne havuzundan gelsin.
 - [x] Basit kutu (AABB) çarpışma kontrolü.
-- [ ] Oyun bitti ekranı: mesafe, "Tekrar oyna", "Ana menü".
+- [x] Oyun bitti ekranı: mesafe, "Tekrar oyna", "Ana menü".
 - [ ] Zorluk: hız arttıkça engel sıklığı artsın.
 
 **Bitti sayılır:**

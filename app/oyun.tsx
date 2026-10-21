@@ -1,5 +1,5 @@
-import { Stack } from 'expo-router';
-import { useEffect, useMemo, useRef } from 'react';
+import { router, Stack } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,6 +22,15 @@ export default function Oyun() {
   // Girdi ve koşu ref'te: değişince React yeniden çizmez, useFrame okur.
   const girdi = useRef<Girdi>({ serit: ORTA_SERIT, zipla: false, egil: false });
   const kosu = useRef({ hiz: KOSU.baslangicHizi, mesafe: 0 });
+  const [tur, setTur] = useState(0);
+  const sonMesafe = useOyun((s) => s.sonMesafe);
+
+  function tekrarOyna() {
+    girdi.current = { serit: ORTA_SERIT, zipla: false, egil: false };
+    kosu.current = { hiz: KOSU.baslangicHizi, mesafe: 0 };
+    setTur((t) => t + 1);
+    useOyun.getState().basla();
+  }
 
   // Parmak herhangi bir yönde eşiği geçince bir kez tetiklenir; baskın eksen
   // yönü belirler: yatay = bir şerit, yukarı = zıpla, aşağı = eğil.
@@ -52,7 +61,7 @@ export default function Oyun() {
     <View style={{ flex: 1 }}>
       {/* iOS'ta sağa kaydırma "geri" sayılmasın, kaydırmalar oyuna kalsın */}
       <Stack.Screen options={{ gestureEnabled: false }} />
-      <Sahne girdi={girdi} kosu={kosu} />
+      <Sahne girdi={girdi} kosu={kosu} tur={tur} />
       {/* Dokunuşları Canvas yerine üstteki şeffaf katman yakalar */}
       <GestureDetector gesture={kaydirma}>
         <View style={StyleSheet.absoluteFill} />
@@ -69,6 +78,19 @@ export default function Oyun() {
           <Text style={stiller.baslik}>Duraklatıldı</Text>
           <Pressable style={stiller.buton} onPress={useOyun.getState().devam}>
             <Text style={stiller.butonYazi}>Devam</Text>
+          </Pressable>
+        </View>
+      )}
+
+      {durum === 'bitti' && (
+        <View style={stiller.perde}>
+          <Text style={stiller.baslik}>Yakalandın!</Text>
+          <Text style={stiller.mesafe}>{Math.floor(sonMesafe)} m</Text>
+          <Pressable style={stiller.buton} onPress={tekrarOyna}>
+            <Text style={stiller.butonYazi}>Tekrar oyna</Text>
+          </Pressable>
+          <Pressable style={[stiller.buton, stiller.ikincilButon]} onPress={() => router.back()}>
+            <Text style={stiller.butonYazi}>Ana menü</Text>
           </Pressable>
         </View>
       )}
@@ -92,4 +114,6 @@ const stiller = StyleSheet.create({
   baslik: { fontSize: 32, fontWeight: 'bold', color: '#E3B23C' },
   buton: { backgroundColor: '#A8322D', paddingHorizontal: 48, paddingVertical: 16, borderRadius: 12 },
   butonYazi: { fontSize: 24, fontWeight: 'bold', color: '#fff' },
+  ikincilButon: { backgroundColor: '#1F6FA8' },
+  mesafe: { fontSize: 48, fontWeight: 'bold', color: '#fff' },
 });

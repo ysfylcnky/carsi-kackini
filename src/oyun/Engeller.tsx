@@ -52,7 +52,7 @@ export function Engeller({ kosu, oyuncu }: { kosu: RefObject<Kosu>; oyuncu: RefO
       if (!kutu.visible) continue;
       kutu.position.z += adim;
       if (carpisiyor(oyuncu.current, kutu, kutu.position.z - adim)) {
-        useOyun.getState().bitir();
+        useOyun.getState().bitir(kosu.current.mesafe);
         return;
       }
       if (kutu.position.z > ARKA_SINIR) kutu.visible = false;
