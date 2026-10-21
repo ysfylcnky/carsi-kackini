@@ -105,3 +105,4 @@
 | Tarih | Karar |
 |---|---|
 | 2026-10-20 | Oyun adı "Çarşı Kaçkını", tema Kapalıçarşı, kovalayan halıcı amca |
+| 2026-10-21 | Turist ve halıcı amca modelleri: şimdilik hazır CC0 low-poly karakterle (Quaternius / Kenney, animasyonlu) başla, Blender'da renk/aksesuar ekle. Konsepte göre sonra değiştirilebilir: modeli yükleyen bileşen tek dosyada kalsın, animasyon adları (koş, zıpla, kay, düş) sabit tutulsun |
