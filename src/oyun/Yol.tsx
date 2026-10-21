@@ -1,8 +1,8 @@
 import { useFrame } from '@react-three/fiber/native';
-import { useMemo, useRef } from 'react';
+import { type RefObject, useMemo, useRef } from 'react';
 import { BoxGeometry, type Group, MeshStandardMaterial, PlaneGeometry } from 'three';
 
-import { KOSU_HIZI, PARCA_SAYISI, PARCA_UZUNLUGU, RENKLER, SERIT_GENISLIGI, ZEMIN_GENISLIGI } from './sabitler';
+import { KOSU, MAKS_DELTA, PARCA_SAYISI, PARCA_UZUNLUGU, RENKLER, SERIT_GENISLIGI, ZEMIN_GENISLIGI } from './sabitler';
 
 const CIZGI_ARALIGI = 4; // iki kesik çizgi arası (m); PARCA_UZUNLUGU'nu tam bölmeli
 const CIZGI_X = [-SERIT_GENISLIGI / 2, SERIT_GENISLIGI / 2];
@@ -10,9 +10,12 @@ const CIZGI_X = [-SERIT_GENISLIGI / 2, SERIT_GENISLIGI / 2];
 const CIZGI_Z = Array.from({ length: PARCA_UZUNLUGU / CIZGI_ARALIGI }, (_, i) => PARCA_UZUNLUGU / 2 - CIZGI_ARALIGI / 2 - i * CIZGI_ARALIGI);
 const ARKA_SINIR = 10 + PARCA_UZUNLUGU / 2; // parçanın merkezi buradan geçince kamera arkasında kalmıştır
 
+// Kare başı değişen koşu bilgisi; React'e değil ref'e yazılır.
+export type Kosu = { hiz: number; mesafe: number };
+
 // Nesne havuzu: sabit sayıda yol parçası. Her kare hepsi oyuncuya doğru kayar;
 // kameranın arkasına geçen parça yeni oluşturulmaz, dizinin en önüne taşınır.
-export function Yol() {
+export function Yol({ kosu }: { kosu: RefObject<Kosu> }) {
   const parcalar = useRef<Group[]>([]);
   const zeminGeo = useMemo(() => new PlaneGeometry(ZEMIN_GENISLIGI, PARCA_UZUNLUGU), []);
   const zeminMalz = useMemo(() => new MeshStandardMaterial({ color: RENKLER.zemin }), []);
@@ -20,8 +23,13 @@ export function Yol() {
   const cizgiMalz = useMemo(() => new MeshStandardMaterial({ color: RENKLER.cizgi }), []);
 
   useFrame((_, delta) => {
+    const dt = Math.min(delta, MAKS_DELTA);
+    const k = kosu.current;
+    k.hiz = Math.min(KOSU.maksHiz, k.hiz + KOSU.ivme * dt);
+    k.mesafe += k.hiz * dt;
+
     for (const parca of parcalar.current) {
-      parca.position.z += KOSU_HIZI * delta;
+      parca.position.z += k.hiz * dt;
       if (parca.position.z > ARKA_SINIR) parca.position.z -= PARCA_SAYISI * PARCA_UZUNLUGU;
     }
   });

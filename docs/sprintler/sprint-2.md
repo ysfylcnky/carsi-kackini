@@ -4,7 +4,7 @@
 
 - [x] zustand store: oyun durumu (`menu` / `oynuyor` / `durdu` / `bitti`), hız, mesafe.
 - [x] Yol parçaları (segment): sabit sayıda parça, oyuncunun arkasında kalan parça öne taşınır (nesne havuzu).
-- [ ] Hız zamanla artsın (üst sınırlı).
+- [x] Hız zamanla artsın (üst sınırlı).
 - [ ] Yukarı kaydır → zıplama (yerçekimi ile, havadayken tekrar zıplama yok).
 - [ ] Aşağı kaydır → eğilme (kısa süre, çarpışma kutusu küçülür). Havadayken aşağı kaydır → hızlı iniş.
 - [ ] Duraklat butonu ve devam et.

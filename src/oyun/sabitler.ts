@@ -6,7 +6,12 @@ export const ORTA_SERIT = 1;
 export const SERIT_GECIS_HIZI = 15; // büyüdükçe şerit değişimi hızlanır
 export const KAYDIRMA_ESIGI = 40; // pt; bundan kısa dokunuşlar şerit değiştirmez
 
-export const KOSU_HIZI = 10; // m/sn, zeminin akma hızı
+export const KOSU = {
+  baslangicHizi: 10, // m/sn
+  maksHiz: 25, // m/sn, hız buradan sonra artmaz
+  ivme: 0.15, // m/sn²; 10 → 25 yaklaşık 100 sn sürer
+};
+export const MAKS_DELTA = 0.1; // sn; takılma/duraklatma sonrası tek karede sıçramayı önler
 
 export const ZEMIN_GENISLIGI = SERIT_GENISLIGI * 3 + 1;
 export const PARCA_UZUNLUGU = 16; // tek yol parçası (m)

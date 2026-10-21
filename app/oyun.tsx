@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 import { Sahne } from '@/oyun/Sahne';
-import { KAYDIRMA_ESIGI, ORTA_SERIT, SERITLER } from '@/oyun/sabitler';
+import { KAYDIRMA_ESIGI, KOSU, ORTA_SERIT, SERITLER } from '@/oyun/sabitler';
 import { useOyun } from '@/store/oyun';
 
 export default function Oyun() {
@@ -16,6 +16,7 @@ export default function Oyun() {
 
   // Hedef şerit ref'te: değişince React yeniden çizmez, useFrame okur.
   const serit = useRef(ORTA_SERIT);
+  const kosu = useRef({ hiz: KOSU.baslangicHizi, mesafe: 0 });
 
   // Parmak yatayda eşiği geçince bir kez tetiklenir: bir kaydırma = bir şerit.
   const kaydirma = useMemo(
@@ -36,7 +37,7 @@ export default function Oyun() {
     <View style={{ flex: 1 }}>
       {/* iOS'ta sağa kaydırma "geri" sayılmasın, kaydırmalar oyuna kalsın */}
       <Stack.Screen options={{ gestureEnabled: false }} />
-      <Sahne serit={serit} />
+      <Sahne serit={serit} kosu={kosu} />
       {/* Dokunuşları Canvas yerine üstteki şeffaf katman yakalar */}
       <GestureDetector gesture={kaydirma}>
         <View style={StyleSheet.absoluteFill} />
