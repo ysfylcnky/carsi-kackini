@@ -6,7 +6,7 @@
   - **Zıplanacak:** halı rulosu / baharat çuvalı (alçak)
   - **Eğilinecek:** sarkan lamba (yüksek)
   - **Şerit kapatan:** çaycı / hamal / turist grubu (tam boy)
-- [ ] Engel üretici: her satırda **en az bir geçilebilir şerit** garanti.
+- [x] Engel üretici: her satırda **en az bir geçilebilir şerit** garanti.
 - [x] Engeller de nesne havuzundan gelsin.
 - [ ] Basit kutu (AABB) çarpışma kontrolü.
 - [ ] Oyun bitti ekranı: mesafe, "Tekrar oyna", "Ana menü".

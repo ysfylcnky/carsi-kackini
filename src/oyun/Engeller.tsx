@@ -11,6 +11,17 @@ const TIPLER = Object.keys(ENGEL_TIPLERI) as EngelTipi[];
 const ARKA_SINIR = 5; // oyuncunun bu kadar arkasına geçen engel havuza döner
 const rastgele = (n: number) => Math.floor(Math.random() * n);
 
+// Bir satır: her şerit için engel tipi ya da boş (null). 1–3 engel konur ama
+// en az bir şerit geçilebilir kalır: üç şeridin hepsi tam boy olamaz.
+export function satirUret(): (EngelTipi | null)[] {
+  const satir: (EngelTipi | null)[] = [null, null, null];
+  const adet = 1 + rastgele(3);
+  const seritler = [0, 1, 2].sort(() => Math.random() - 0.5);
+  for (let i = 0; i < adet; i++) satir[seritler[i]] = TIPLER[rastgele(TIPLER.length)];
+  if (!satir.some((t) => t !== 'tam')) satir[seritler[0]] = 'alcak';
+  return satir;
+}
+
 // Nesne havuzu: sabit sayıda kutu. Boştaki kutu gizli bekler; yeni satır gelince
 // tipine göre boyanıp yolun ucuna konur, oyuncuyu geçince yine gizlenir.
 export function Engeller({ kosu }: { kosu: RefObject<Kosu> }) {
@@ -46,7 +57,7 @@ export function Engeller({ kosu }: { kosu: RefObject<Kosu> }) {
     if (sonrakiSatir.current <= 0) {
       // Gecikilen mesafe kadar öne konur: satır aralığı kare hızından bağımsız kalır.
       const z = -ENGEL.cikisUzakligi - sonrakiSatir.current;
-      engelKoy(TIPLER[rastgele(TIPLER.length)], rastgele(SERITLER.length), z);
+      satirUret().forEach((tip, serit) => tip && engelKoy(tip, serit, z));
       sonrakiSatir.current += kosu.current.hiz * ENGEL.satirSuresi;
     }
   });
