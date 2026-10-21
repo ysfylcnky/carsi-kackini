@@ -1,8 +1,11 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 
 import { skorHesapla } from '@/oyun/sabitler';
 
 export type Durum = 'menu' | 'oynuyor' | 'durdu' | 'bitti';
+
+const KAYIT_ANAHTARI = 'kayit'; // AsyncStorage'da { rekor, toplamAltin } JSON'u
 
 // Sadece seyrek değişen oyun durumu burada. Kare başı değişen hız ve mesafe
 // React'i tetiklemesin diye oyun ekranındaki `kosu` ref'inde tutulur;
@@ -12,6 +15,10 @@ type OyunStore = {
   sonMesafe: number; // m, oyun bitti ekranında gösterilir
   sonAltin: number;
   sonSkor: number;
+  yeniRekor: boolean; // son oyun rekoru geçti mi
+  rekor: number; // kalıcı
+  toplamAltin: number; // kalıcı, ileride dükkânda harcanacak
+  yukle: () => Promise<void>;
   basla: () => void;
   durdur: () => void;
   devam: () => void;
@@ -19,14 +26,31 @@ type OyunStore = {
   menuyeDon: () => void;
 };
 
-export const useOyun = create<OyunStore>((set) => ({
+export const useOyun = create<OyunStore>((set, get) => ({
   durum: 'menu',
   sonMesafe: 0,
   sonAltin: 0,
   sonSkor: 0,
+  yeniRekor: false,
+  rekor: 0,
+  toplamAltin: 0,
+  // Uygulama açılınca bir kez çağrılır. Kayıt yoksa ya da bozuksa sıfırdan başlanır.
+  yukle: async () => {
+    try {
+      const k = JSON.parse((await AsyncStorage.getItem(KAYIT_ANAHTARI)) ?? '{}');
+      set({ rekor: k.rekor ?? 0, toplamAltin: k.toplamAltin ?? 0 });
+    } catch {}
+  },
   basla: () => set({ durum: 'oynuyor' }),
   durdur: () => set({ durum: 'durdu' }),
   devam: () => set({ durum: 'oynuyor' }),
-  bitir: (mesafe, altin) => set({ durum: 'bitti', sonMesafe: mesafe, sonAltin: altin, sonSkor: skorHesapla(mesafe, altin) }),
+  bitir: (mesafe, altin) => {
+    const skor = skorHesapla(mesafe, altin);
+    const yeniRekor = skor > get().rekor;
+    const rekor = Math.max(skor, get().rekor);
+    const toplamAltin = get().toplamAltin + altin;
+    set({ durum: 'bitti', sonMesafe: mesafe, sonAltin: altin, sonSkor: skor, yeniRekor, rekor, toplamAltin });
+    AsyncStorage.setItem(KAYIT_ANAHTARI, JSON.stringify({ rekor, toplamAltin })).catch(() => {});
+  },
   menuyeDon: () => set({ durum: 'menu' }),
 }));
