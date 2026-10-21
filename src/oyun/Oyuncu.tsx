@@ -13,9 +13,8 @@ export type Girdi = {
   egil: boolean;
 };
 
-// Şimdilik karakter yerine küp.
-export function Oyuncu({ girdi }: { girdi: RefObject<Girdi> }) {
-  const kup = useRef<Mesh>(null!);
+// Şimdilik karakter yerine küp. Mesh ref'i Sahne'den gelir; Engeller çarpışma için okur.
+export function Oyuncu({ girdi, kup }: { girdi: RefObject<Girdi>; kup: RefObject<Mesh> }) {
   // t: kalkıştan beri geçen süre, y: yerden yükseklik
   const hareket = useRef({ havada: false, t: 0, y: 0, hizliInis: false, egilmeKalan: 0 });
 
@@ -57,7 +56,7 @@ export function Oyuncu({ girdi }: { girdi: RefObject<Girdi> }) {
       }
     }
 
-    // Eğilince küp basıklaşır; Sprint 3'te çarpışma kutusu da bu boyu kullanacak.
+    // Eğilince küp basıklaşır; çarpışma kutusu da bu boyu kullanır.
     h.egilmeKalan = Math.max(0, h.egilmeKalan - dt);
     const boy = h.egilmeKalan > 0 ? EGILME.boy : 1;
     kup.current.scale.y = boy;

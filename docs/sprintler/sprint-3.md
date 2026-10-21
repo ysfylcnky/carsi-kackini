@@ -8,7 +8,7 @@
   - **Şerit kapatan:** çaycı / hamal / turist grubu (tam boy)
 - [x] Engel üretici: her satırda **en az bir geçilebilir şerit** garanti.
 - [x] Engeller de nesne havuzundan gelsin.
-- [ ] Basit kutu (AABB) çarpışma kontrolü.
+- [x] Basit kutu (AABB) çarpışma kontrolü.
 - [ ] Oyun bitti ekranı: mesafe, "Tekrar oyna", "Ana menü".
 - [ ] Zorluk: hız arttıkça engel sıklığı artsın.
 

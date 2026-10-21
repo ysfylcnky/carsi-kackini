@@ -1,5 +1,6 @@
 import { Canvas } from '@react-three/fiber/native';
-import type { RefObject } from 'react';
+import { type RefObject, useRef } from 'react';
+import type { Mesh } from 'three';
 
 import { Engeller } from './Engeller';
 import { type Girdi, Oyuncu } from './Oyuncu';
@@ -9,6 +10,8 @@ import { type Kosu, Yol } from './Yol';
 type Props = { girdi: RefObject<Girdi>; kosu: RefObject<Kosu> };
 
 export function Sahne({ girdi, kosu }: Props) {
+  const oyuncu = useRef<Mesh>(null!); // Oyuncu hareket ettirir, Engeller çarpışmada okur
+
   return (
     <Canvas camera={{ position: [0, KAMERA.yukseklik, KAMERA.geriMesafe], fov: 60 }}>
       <color attach="background" args={[RENKLER.gokyuzu]} />
@@ -17,8 +20,8 @@ export function Sahne({ girdi, kosu }: Props) {
       <directionalLight position={[3, 8, 5]} intensity={1.5} />
 
       <Yol kosu={kosu} />
-      <Engeller kosu={kosu} />
-      <Oyuncu girdi={girdi} />
+      <Engeller kosu={kosu} oyuncu={oyuncu} />
+      <Oyuncu girdi={girdi} kup={oyuncu} />
     </Canvas>
   );
 }

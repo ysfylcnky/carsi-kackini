@@ -4,6 +4,7 @@ import { BoxGeometry, type Mesh, MeshStandardMaterial } from 'three';
 
 import { useOyun } from '@/store/oyun';
 
+import { carpisiyor } from './carpisma';
 import { ENGEL, ENGEL_TIPLERI, type EngelTipi, MAKS_DELTA, SERITLER } from './sabitler';
 import type { Kosu } from './Yol';
 
@@ -24,7 +25,7 @@ export function satirUret(): (EngelTipi | null)[] {
 
 // Nesne havuzu: sabit sayıda kutu. Boştaki kutu gizli bekler; yeni satır gelince
 // tipine göre boyanıp yolun ucuna konur, oyuncuyu geçince yine gizlenir.
-export function Engeller({ kosu }: { kosu: RefObject<Kosu> }) {
+export function Engeller({ kosu, oyuncu }: { kosu: RefObject<Kosu>; oyuncu: RefObject<Mesh> }) {
   const kutular = useRef<Mesh[]>([]);
   const sonrakiSatir = useRef(0); // sonraki satıra kalan mesafe (m)
   const geo = useMemo(() => new BoxGeometry(1, 1, 1), []);
@@ -50,6 +51,10 @@ export function Engeller({ kosu }: { kosu: RefObject<Kosu> }) {
     for (const kutu of kutular.current) {
       if (!kutu.visible) continue;
       kutu.position.z += adim;
+      if (carpisiyor(oyuncu.current, kutu, kutu.position.z - adim)) {
+        useOyun.getState().bitir();
+        return;
+      }
       if (kutu.position.z > ARKA_SINIR) kutu.visible = false;
     }
 
