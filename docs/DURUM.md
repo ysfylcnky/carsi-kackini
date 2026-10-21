@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | Son tamamlanan sprint | 3 — Engeller, çarpışma, oyun bitti |
-| Aktif sprint | — |
+| Aktif sprint | Sprint 4 (başlangıç: 2026-10-21) |
 | Sıradaki | Sprint 4 — Altın, skor, rekor, kovalayan mantığı |
 | Son güncelleme | 2026-10-21 |
 
