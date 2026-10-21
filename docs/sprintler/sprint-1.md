@@ -4,7 +4,7 @@
 
 - [x] Expo projesini oluştur (TypeScript, Expo Router şablonu). Repo klasörü boş olmadığı için geçici klasörde oluşturup dosyaları repoya taşı; `.gitignore` ve `README.md`'yi birleştir.
 - [x] Gereksiz şablon ekranlarını temizle; sadece `app/index.tsx` (geçici menü: "Oyna" butonu) ve `app/oyun.tsx` kalsın.
-- [ ] 3D paketleri kur: `three`, React Three Fiber native, `expo-gl` (kurulum öncesi güncel R3F native dokümanına bak: `@react-three/fiber/native` mi `@react-three/native` mı?).
+- [x] 3D paketleri kur: `three`, React Three Fiber native, `expo-gl` (kurulum öncesi güncel R3F native dokümanına bak: `@react-three/fiber/native` mi `@react-three/native` mı?).
 - [ ] Oyun ekranında Canvas: düz zemin (uzun düzlem), ışık, karakter yerine küp.
 - [ ] Kamera: oyuncunun arkasında, hafif yukarıda, oyuncuyu takip ediyor.
 - [ ] `react-native-gesture-handler` ile sağa/sola kaydırma → küp 3 şerit arasında yumuşak geçiş (lerp).
