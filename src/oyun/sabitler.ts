@@ -6,6 +6,8 @@ export const ORTA_SERIT = 1;
 export const SERIT_GECIS_HIZI = 15; // büyüdükçe şerit değişimi hızlanır
 export const KAYDIRMA_ESIGI = 40; // pt; bundan kısa dokunuşlar şerit değiştirmez
 
+export const KOSU_HIZI = 10; // m/sn, zeminin akma hızı
+
 export const ZEMIN_GENISLIGI = SERIT_GENISLIGI * 3 + 1;
 export const ZEMIN_UZUNLUGU = 120;
 
@@ -19,5 +21,6 @@ export const KAMERA = {
 export const RENKLER = {
   gokyuzu: '#3B2A20', // koyu ceviz, sisle aynı renk
   zemin: '#E8D9B5', // kemer taşı
+  cizgi: '#1F6FA8', // çini mavisi
   oyuncu: '#A8322D', // halı kırmızısı
 };

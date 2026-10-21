@@ -8,7 +8,7 @@
 - [x] Oyun ekranında Canvas: düz zemin (uzun düzlem), ışık, karakter yerine küp.
 - [x] Kamera: oyuncunun arkasında, hafif yukarıda, oyuncuyu takip ediyor.
 - [x] `react-native-gesture-handler` ile sağa/sola kaydırma → küp 3 şerit arasında yumuşak geçiş (lerp).
-- [ ] Zemin sabit hızla akıyor gibi görünsün (zemin dokusu veya çizgiler kayıyor).
+- [x] Zemin sabit hızla akıyor gibi görünsün (zemin dokusu veya çizgiler kayıyor).
 
 **Bitti sayılır:**
 - [ ] iPhone ve Android'de Expo Go (veya development build) ile açılıyor.
