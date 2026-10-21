@@ -1,3 +1,4 @@
+import { Stack } from 'expo-router';
 import { useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -26,6 +27,8 @@ export default function Oyun() {
 
   return (
     <View style={{ flex: 1 }}>
+      {/* iOS'ta sağa kaydırma "geri" sayılmasın, kaydırmalar oyuna kalsın */}
+      <Stack.Screen options={{ gestureEnabled: false }} />
       <Sahne serit={serit} />
       {/* Dokunuşları Canvas yerine üstteki şeffaf katman yakalar */}
       <GestureDetector gesture={kaydirma}>
