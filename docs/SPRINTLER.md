@@ -8,7 +8,7 @@ Her sprintin görevleri kendi dosyasında: `docs/sprintler/sprint-N.md`
 | 0 | Planlama ve repo | 20 Eki | ✅ Tamamlandı (bitiş: 2026-10-20) |
 | 1 | İskelet: küp karakter, 3 şerit | 21 – 27 Eki | ✅ Tamamlandı (bitiş: 2026-10-21) |
 | 2 | Sonsuz yol, zıplama, eğilme | 28 Eki – 3 Kas | ✅ Tamamlandı (bitiş: 2026-10-21) |
-| 3 | Engeller, çarpışma, oyun bitti | 4 – 10 Kas | ⏳ Bekliyor |
+| 3 | Engeller, çarpışma, oyun bitti | 4 – 10 Kas | 🔄 Devam ediyor |
 | 4 | Altın, skor, rekor, kovalayan mantığı | 11 – 17 Kas | ⏳ Bekliyor |
 | 5 | Kapalıçarşı sahnesi (görsel kimlik) | 18 – 24 Kas | ⏳ Bekliyor |
 | 6 | Karakterler ve animasyonlar | 25 Kas – 1 Ara | ⏳ Bekliyor |

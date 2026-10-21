@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | Son tamamlanan sprint | 2 — Sonsuz yol, zıplama, eğilme |
-| Aktif sprint | — |
+| Aktif sprint | Sprint 3 (başlangıç: 2026-10-21) |
 | Sıradaki | Sprint 3 — Engeller, çarpışma, oyun bitti |
 | Son güncelleme | 2026-10-21 |
 
