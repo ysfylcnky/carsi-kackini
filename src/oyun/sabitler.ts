@@ -26,6 +26,20 @@ export const ZEMIN_GENISLIGI = SERIT_GENISLIGI * 3 + 1;
 export const PARCA_UZUNLUGU = 16; // tek yol parçası (m)
 export const PARCA_SAYISI = 8; // havuzdaki parça sayısı; toplam boy sisin ötesine uzanmalı
 
+// Engel boyutları (m); alt: kutunun yerden yüksekliği. Şimdilik renkli kutular.
+export const ENGEL_TIPLERI = {
+  alcak: { gen: 1.6, yuk: 0.6, der: 1, alt: 0, renk: '#8B5A2B' }, // halı rulosu / baharat çuvalı → zıpla
+  lamba: { gen: 1.6, yuk: 1.7, der: 0.6, alt: 0.8, renk: '#F28C28' }, // sarkan lamba → eğil
+  tam: { gen: 1.6, yuk: 2.5, der: 1, alt: 0, renk: '#5A3A7A' }, // çaycı / hamal / turist → şerit değiştir
+};
+export type EngelTipi = keyof typeof ENGEL_TIPLERI;
+
+export const ENGEL = {
+  havuz: 24, // ekranda aynı anda olabilecek en fazla engel
+  cikisUzakligi: 70, // engeller sisin bittiği yerde belirir
+  satirSuresi: 1.4, // sn; iki engel satırı arası
+};
+
 export const KAMERA = {
   yukseklik: 3.5,
   geriMesafe: 6, // oyuncunun ne kadar arkasında

@@ -1,0 +1,65 @@
+import { useFrame } from '@react-three/fiber/native';
+import { type RefObject, useMemo, useRef } from 'react';
+import { BoxGeometry, type Mesh, MeshStandardMaterial } from 'three';
+
+import { useOyun } from '@/store/oyun';
+
+import { ENGEL, ENGEL_TIPLERI, type EngelTipi, MAKS_DELTA, SERITLER } from './sabitler';
+import type { Kosu } from './Yol';
+
+const TIPLER = Object.keys(ENGEL_TIPLERI) as EngelTipi[];
+const ARKA_SINIR = 5; // oyuncunun bu kadar arkasına geçen engel havuza döner
+const rastgele = (n: number) => Math.floor(Math.random() * n);
+
+// Nesne havuzu: sabit sayıda kutu. Boştaki kutu gizli bekler; yeni satır gelince
+// tipine göre boyanıp yolun ucuna konur, oyuncuyu geçince yine gizlenir.
+export function Engeller({ kosu }: { kosu: RefObject<Kosu> }) {
+  const kutular = useRef<Mesh[]>([]);
+  const sonrakiSatir = useRef(0); // sonraki satıra kalan mesafe (m)
+  const geo = useMemo(() => new BoxGeometry(1, 1, 1), []);
+  const malzemeler = useMemo(
+    () => Object.fromEntries(TIPLER.map((t) => [t, new MeshStandardMaterial({ color: ENGEL_TIPLERI[t].renk })])) as Record<EngelTipi, MeshStandardMaterial>,
+    [],
+  );
+
+  function engelKoy(tip: EngelTipi, serit: number, z: number) {
+    const kutu = kutular.current.find((k) => !k.visible);
+    if (!kutu) return; // havuz doluysa engel atlanır
+    const o = ENGEL_TIPLERI[tip];
+    kutu.material = malzemeler[tip];
+    kutu.scale.set(o.gen, o.yuk, o.der);
+    kutu.position.set(SERITLER[serit], o.alt + o.yuk / 2, z);
+    kutu.visible = true;
+  }
+
+  useFrame((_, delta) => {
+    if (useOyun.getState().durum !== 'oynuyor') return;
+    const adim = kosu.current.hiz * Math.min(delta, MAKS_DELTA);
+
+    for (const kutu of kutular.current) {
+      if (!kutu.visible) continue;
+      kutu.position.z += adim;
+      if (kutu.position.z > ARKA_SINIR) kutu.visible = false;
+    }
+
+    sonrakiSatir.current -= adim;
+    if (sonrakiSatir.current <= 0) {
+      // Gecikilen mesafe kadar öne konur: satır aralığı kare hızından bağımsız kalır.
+      const z = -ENGEL.cikisUzakligi - sonrakiSatir.current;
+      engelKoy(TIPLER[rastgele(TIPLER.length)], rastgele(SERITLER.length), z);
+      sonrakiSatir.current += kosu.current.hiz * ENGEL.satirSuresi;
+    }
+  });
+
+  return Array.from({ length: ENGEL.havuz }, (_, i) => (
+    <mesh
+      key={i}
+      ref={(m) => {
+        if (m) kutular.current[i] = m;
+      }}
+      geometry={geo}
+      material={malzemeler.alcak}
+      visible={false}
+    />
+  ));
+}

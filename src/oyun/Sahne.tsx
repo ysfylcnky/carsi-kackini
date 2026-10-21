@@ -1,6 +1,7 @@
 import { Canvas } from '@react-three/fiber/native';
 import type { RefObject } from 'react';
 
+import { Engeller } from './Engeller';
 import { type Girdi, Oyuncu } from './Oyuncu';
 import { KAMERA, RENKLER } from './sabitler';
 import { type Kosu, Yol } from './Yol';
@@ -16,6 +17,7 @@ export function Sahne({ girdi, kosu }: Props) {
       <directionalLight position={[3, 8, 5]} intensity={1.5} />
 
       <Yol kosu={kosu} />
+      <Engeller kosu={kosu} />
       <Oyuncu girdi={girdi} />
     </Canvas>
   );
