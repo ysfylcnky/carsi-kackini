@@ -30,3 +30,15 @@ assets/referans/
 .DS_Store
 Thumbs.db
 *.log
+
+# Expo şablonundan
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+.metro-health-check*
+*.tsbuildinfo
