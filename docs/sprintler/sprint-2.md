@@ -10,8 +10,8 @@
 - [x] Duraklat butonu ve devam et.
 
 **Bitti sayılır:**
-- [ ] 2 dakika oynanınca yol bitmiyor, kasma/bellek artışı yok.
-- [ ] Zıplama ve eğilme hissi tutarlı (her seferinde aynı yükseklik/süre).
+- [x] 2 dakika oynanınca yol bitmiyor, kasma/bellek artışı yok.
+- [x] Zıplama ve eğilme hissi tutarlı (her seferinde aynı yükseklik/süre).
 
 **Telefonda test:** 2-3 dakika aralıksız oyna; hız artıyor mu, FPS düşüyor mu?
 
