@@ -13,8 +13,8 @@
 - [x] Zorluk: hız arttıkça engel sıklığı artsın.
 
 **Bitti sayılır:**
-- [ ] İmkânsız engel dizisi hiç çıkmıyor.
-- [ ] Çarpışma "haksız" hissettirmiyor (kutular görsellerden biraz küçük).
+- [x] İmkânsız engel dizisi hiç çıkmıyor.
+- [x] Çarpışma "haksız" hissettirmiyor (kutular görsellerden biraz küçük).
 
 **Telefonda test:** 10 oyun oyna; haksız ölüm oldu mu? Not al.
 
