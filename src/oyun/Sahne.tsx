@@ -1,13 +1,13 @@
 import { Canvas } from '@react-three/fiber/native';
 import type { RefObject } from 'react';
 
-import { Oyuncu } from './Oyuncu';
+import { type Girdi, Oyuncu } from './Oyuncu';
 import { KAMERA, RENKLER } from './sabitler';
 import { type Kosu, Yol } from './Yol';
 
-type Props = { serit: RefObject<number>; kosu: RefObject<Kosu> };
+type Props = { girdi: RefObject<Girdi>; kosu: RefObject<Kosu> };
 
-export function Sahne({ serit, kosu }: Props) {
+export function Sahne({ girdi, kosu }: Props) {
   return (
     <Canvas camera={{ position: [0, KAMERA.yukseklik, KAMERA.geriMesafe], fov: 60 }}>
       <color attach="background" args={[RENKLER.gokyuzu]} />
@@ -16,7 +16,7 @@ export function Sahne({ serit, kosu }: Props) {
       <directionalLight position={[3, 8, 5]} intensity={1.5} />
 
       <Yol kosu={kosu} />
-      <Oyuncu serit={serit} />
+      <Oyuncu girdi={girdi} />
     </Canvas>
   );
 }

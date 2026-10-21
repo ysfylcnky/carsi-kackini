@@ -6,6 +6,12 @@ export const ORTA_SERIT = 1;
 export const SERIT_GECIS_HIZI = 15; // büyüdükçe şerit değişimi hızlanır
 export const KAYDIRMA_ESIGI = 40; // pt; bundan kısa dokunuşlar şerit değiştirmez
 
+// Zıplama yükseklik ve süreden türetilir: tepe noktası h = g·T²/8, kalkış hızı v₀ = g·T/2.
+const ZIPLAMA_YUKSEKLIGI = 2; // m
+const ZIPLAMA_SURESI = 0.7; // sn, kalkıştan inişe
+const YERCEKIMI = (8 * ZIPLAMA_YUKSEKLIGI) / ZIPLAMA_SURESI ** 2;
+export const ZIPLAMA = { sure: ZIPLAMA_SURESI, yercekimi: YERCEKIMI, kalkisHizi: (YERCEKIMI * ZIPLAMA_SURESI) / 2 };
+
 export const KOSU = {
   baslangicHizi: 10, // m/sn
   maksHiz: 25, // m/sn, hız buradan sonra artmaz
