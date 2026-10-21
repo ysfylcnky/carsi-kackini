@@ -1,11 +1,31 @@
-import { View } from 'react-native';
+import { useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 
 import { Sahne } from '@/oyun/Sahne';
+import { KAYDIRMA_ESIGI, ORTA_SERIT, SERITLER } from '@/oyun/sabitler';
 
 export default function Oyun() {
+  // Hedef şerit ref'te: değişince React yeniden çizmez, useFrame okur.
+  const serit = useRef(ORTA_SERIT);
+
+  // Parmak yatayda eşiği geçince bir kez tetiklenir: bir kaydırma = bir şerit.
+  const kaydirma = usePanGesture({
+    activeOffsetX: [-KAYDIRMA_ESIGI, KAYDIRMA_ESIGI],
+    runOnJS: true,
+    onActivate: (e) => {
+      const yon = e.translationX > 0 ? 1 : -1;
+      serit.current = Math.min(SERITLER.length - 1, Math.max(0, serit.current + yon));
+    },
+  });
+
   return (
     <View style={{ flex: 1 }}>
-      <Sahne />
+      <Sahne serit={serit} />
+      {/* Dokunuşları Canvas yerine üstteki şeffaf katman yakalar */}
+      <GestureDetector gesture={kaydirma}>
+        <View style={StyleSheet.absoluteFill} />
+      </GestureDetector>
     </View>
   );
 }

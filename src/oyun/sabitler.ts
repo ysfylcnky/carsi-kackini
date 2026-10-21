@@ -3,6 +3,8 @@
 export const SERIT_GENISLIGI = 2;
 export const SERITLER = [-SERIT_GENISLIGI, 0, SERIT_GENISLIGI]; // sol, orta, sağ şeridin x konumu
 export const ORTA_SERIT = 1;
+export const SERIT_GECIS_HIZI = 15; // büyüdükçe şerit değişimi hızlanır
+export const KAYDIRMA_ESIGI = 40; // pt; bundan kısa dokunuşlar şerit değiştirmez
 
 export const ZEMIN_GENISLIGI = SERIT_GENISLIGI * 3 + 1;
 export const ZEMIN_UZUNLUGU = 120;

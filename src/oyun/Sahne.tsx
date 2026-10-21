@@ -1,9 +1,10 @@
 import { Canvas } from '@react-three/fiber/native';
+import type { RefObject } from 'react';
 
 import { Oyuncu } from './Oyuncu';
 import { KAMERA, RENKLER, ZEMIN_GENISLIGI, ZEMIN_UZUNLUGU } from './sabitler';
 
-export function Sahne() {
+export function Sahne({ serit }: { serit: RefObject<number> }) {
   return (
     <Canvas camera={{ position: [0, KAMERA.yukseklik, KAMERA.geriMesafe], fov: 60 }}>
       <color attach="background" args={[RENKLER.gokyuzu]} />
@@ -17,7 +18,7 @@ export function Sahne() {
         <meshStandardMaterial color={RENKLER.zemin} />
       </mesh>
 
-      <Oyuncu />
+      <Oyuncu serit={serit} />
     </Canvas>
   );
 }
