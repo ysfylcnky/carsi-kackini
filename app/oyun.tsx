@@ -38,20 +38,29 @@ export default function Oyun() {
     useOyun.getState().basla();
   }
 
-  // Parmak herhangi bir yönde eşiği geçince bir kez tetiklenir; baskın eksen
-  // yönü belirler: yatay = bir şerit, yukarı = zıpla, aşağı = eğil.
+  // Her dokunuşta bir kez tetiklenir: parmak herhangi bir yönde eşiği geçtiği ilk
+  // anda baskın eksen yönü belirler: yatay = bir şerit, yukarı = zıpla, aşağı = eğil.
+  // onStart yerine onUpdate + eşik: hızlı kaydırmada onStart anındaki yer değişimi güvenilmez,
+  // eşitlikte yön "aşağı" sayılıp oyuncu eğiliyordu. Artık eşitlikte yatay kazanır.
+  const tetiklendi = useRef(false); // bu dokunuşta hareket yapıldı mı
   const kaydirma = useMemo(
     () =>
       Gesture.Pan()
         .activeOffsetX([-KAYDIRMA_ESIGI, KAYDIRMA_ESIGI])
         .activeOffsetY([-KAYDIRMA_ESIGI, KAYDIRMA_ESIGI])
         .runOnJS(true)
-        // Kural yanılıyor: ref render'da değil, kaydırma anında okunuyor.
+        // Kural yanılıyor: ref'ler render'da değil, kaydırma anında okunuyor.
         // eslint-disable-next-line react-hooks/refs
-        .onStart((e) => {
-          if (useOyun.getState().durum !== 'oynuyor') return;
+        .onBegin(() => {
+          tetiklendi.current = false;
+        })
+        // eslint-disable-next-line react-hooks/refs
+        .onUpdate((e) => {
+          if (tetiklendi.current || useOyun.getState().durum !== 'oynuyor') return;
+          if (Math.max(Math.abs(e.translationX), Math.abs(e.translationY)) < KAYDIRMA_ESIGI) return;
+          tetiklendi.current = true;
           const g = girdi.current;
-          if (Math.abs(e.translationX) > Math.abs(e.translationY)) {
+          if (Math.abs(e.translationX) >= Math.abs(e.translationY)) {
             const yon = e.translationX > 0 ? 1 : -1;
             g.serit = Math.min(SERITLER.length - 1, Math.max(0, g.serit + yon));
           } else if (e.translationY < 0) {
