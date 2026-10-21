@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | Son tamamlanan sprint | 0 — Planlama ve repo |
-| Aktif sprint | — |
+| Aktif sprint | Sprint 1 (başlangıç: 2026-10-21) |
 | Sıradaki | Sprint 1 — İskelet: küp karakter, 3 şerit |
 | Son güncelleme | 2026-10-20 |
 
