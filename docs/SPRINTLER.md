@@ -32,3 +32,4 @@ Her sprintin görevleri kendi dosyasında: `docs/sprintler/sprint-N.md`
 
 | Fikir | Hangi sprintte geldi |
 |---|---|
+| three'yi 0.186+ sürümüne yükselt (0.186'daki `process.emitWarning` RN'de çöküyor; R3F/three düzeltince) | 1 |
