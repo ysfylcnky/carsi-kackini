@@ -4,7 +4,8 @@ import type { Mesh } from 'three';
 
 import { useOyun } from '@/store/oyun';
 
-import { EGILME, HIZLI_INIS_HIZI, KAMERA, MAKS_DELTA, RENKLER, SERIT_GECIS_HIZI, SERITLER, ZIPLAMA } from './sabitler';
+import { EGILME, HIZLI_INIS_HIZI, KAMERA, KOVALAYAN, MAKS_DELTA, RENKLER, SERIT_GECIS_HIZI, SERITLER, ZIPLAMA } from './sabitler';
+import type { Kosu } from './Yol';
 
 // Kaydırmanın bıraktığı istekler. Kaydırma bayrağı koyar, Oyuncu okuyup temizler.
 export type Girdi = {
@@ -14,7 +15,7 @@ export type Girdi = {
 };
 
 // Şimdilik karakter yerine küp. Mesh ref'i Sahne'den gelir; Engeller çarpışma için okur.
-export function Oyuncu({ girdi, kup }: { girdi: RefObject<Girdi>; kup: RefObject<Mesh> }) {
+export function Oyuncu({ girdi, kosu, kup }: { girdi: RefObject<Girdi>; kosu: RefObject<Kosu>; kup: RefObject<Mesh> }) {
   // t: kalkıştan beri geçen süre, y: yerden yükseklik
   const hareket = useRef({ havada: false, t: 0, y: 0, hizliInis: false, egilmeKalan: 0 });
 
@@ -64,6 +65,10 @@ export function Oyuncu({ girdi, kup }: { girdi: RefObject<Girdi>; kup: RefObject
 
     // 1 - e^(-hız·delta): kare hızından bağımsız lerp oranı.
     p.x += (SERITLER[g.serit] - p.x) * (1 - Math.exp(-SERIT_GECIS_HIZI * dt));
+
+    // Sürtünmeden hemen sonra sendeler: kısa süre sağa sola yatar.
+    const sendeleme = kosu.current.kovalama - (KOVALAYAN.sure - KOVALAYAN.sendeleme);
+    kup.current.rotation.z = sendeleme > 0 ? Math.sin(sendeleme * 40) * 0.3 : 0;
 
     // Kamera oyuncunun arkasında ve yukarısında; x'te yumuşakça takip eder.
     camera.position.x += (p.x - camera.position.x) * (1 - Math.exp(-KAMERA.takipHizi * dt));

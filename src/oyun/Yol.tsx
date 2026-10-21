@@ -13,8 +13,9 @@ const CIZGI_Z = Array.from({ length: PARCA_UZUNLUGU / CIZGI_ARALIGI }, (_, i) =>
 const ARKA_SINIR = 10 + PARCA_UZUNLUGU / 2; // parçanın merkezi buradan geçince kamera arkasında kalmıştır
 
 // Kare başı değişen koşu bilgisi; React'e değil ref'e yazılır.
-export type Kosu = { hiz: number; mesafe: number; altin: number };
-export const yeniKosu = (): Kosu => ({ hiz: KOSU.baslangicHizi, mesafe: 0, altin: 0 });
+// kovalama: halıcının peşinde kalacağı süre (sn), 0 = peşinde değil.
+export type Kosu = { hiz: number; mesafe: number; altin: number; kovalama: number };
+export const yeniKosu = (): Kosu => ({ hiz: KOSU.baslangicHizi, mesafe: 0, altin: 0, kovalama: 0 });
 
 // Nesne havuzu: sabit sayıda yol parçası. Her kare hepsi oyuncuya doğru kayar;
 // kameranın arkasına geçen parça yeni oluşturulmaz, dizinin en önüne taşınır.

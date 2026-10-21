@@ -4,6 +4,7 @@ import type { Mesh } from 'three';
 
 import { type AltinKoy, Altinlar } from './Altinlar';
 import { Engeller } from './Engeller';
+import { Kovalayan } from './Kovalayan';
 import { type Girdi, Oyuncu } from './Oyuncu';
 import { KAMERA, RENKLER } from './sabitler';
 import { type Kosu, Yol } from './Yol';
@@ -11,7 +12,7 @@ import { type Kosu, Yol } from './Yol';
 type Props = { girdi: RefObject<Girdi>; kosu: RefObject<Kosu>; tur: number };
 
 export function Sahne({ girdi, kosu, tur }: Props) {
-  const oyuncu = useRef<Mesh>(null!); // Oyuncu hareket ettirir, Engeller ve Altinlar çarpışmada okur
+  const oyuncu = useRef<Mesh>(null!); // Oyuncu hareket ettirir; Engeller, Altinlar, Kovalayan okur
   const altinKoy = useRef<AltinKoy>(() => {}); // Altinlar doldurur, Engeller satır üretince çağırır
 
   return (
@@ -25,8 +26,9 @@ export function Sahne({ girdi, kosu, tur }: Props) {
       <group key={tur}>
         <Yol kosu={kosu} />
         <Altinlar kosu={kosu} oyuncu={oyuncu} koy={altinKoy} />
-        <Engeller kosu={kosu} oyuncu={oyuncu} altinKoy={altinKoy} />
-        <Oyuncu girdi={girdi} kup={oyuncu} />
+        <Engeller kosu={kosu} girdi={girdi} oyuncu={oyuncu} altinKoy={altinKoy} />
+        <Oyuncu girdi={girdi} kosu={kosu} kup={oyuncu} />
+        <Kovalayan kosu={kosu} oyuncu={oyuncu} />
       </group>
     </Canvas>
   );

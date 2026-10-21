@@ -1,5 +1,7 @@
 import type { Mesh } from 'three';
 
+import { KOVALAYAN } from './sabitler';
+
 // Oyuncunun kutusu görselinden biraz küçük sayılır: kıl payı sıyırmalar affedilir.
 const PAY = { yan: 0.15, dikey: 0.05 }; // m, her kenardan
 
@@ -19,4 +21,16 @@ export function carpisiyor(oyuncu: Mesh, engel: Mesh, engelOncekiZ: number) {
     engelOncekiZ - ez < o.z + oz &&
     e.z + ez > o.z - oz
   );
+}
+
+// Çarpışma yandan mı (sürtünme)? Engel önceki karede zaten oyuncunun hizasındaysa
+// (z'de üst üste) çarpma şerit değiştirirken ya da zıplayıp inerken olmuştur.
+// x'te çok az değiyorsa da önden değil, sıyırma sayılır.
+export function yandanMi(oyuncu: Mesh, engel: Mesh, engelOncekiZ: number) {
+  const o = oyuncu.position;
+  const oz = oyuncu.scale.z / 2 - PAY.yan;
+  const ez = engel.scale.z / 2;
+  const hizadaydi = engelOncekiZ - ez < o.z + oz && engelOncekiZ + ez > o.z - oz;
+  const xDerinlik = oyuncu.scale.x / 2 - PAY.yan + engel.scale.x / 2 - Math.abs(o.x - engel.position.x);
+  return hizadaydi || xDerinlik < KOVALAYAN.siyirma;
 }

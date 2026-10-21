@@ -5,8 +5,9 @@ import { BoxGeometry, type Mesh, MeshStandardMaterial } from 'three';
 import { useOyun } from '@/store/oyun';
 
 import type { AltinKoy } from './Altinlar';
-import { carpisiyor } from './carpisma';
-import { ALTIN, ENGEL, ENGEL_TIPLERI, type EngelTipi, MAKS_DELTA, SERITLER, zorlukla } from './sabitler';
+import { carpisiyor, yandanMi } from './carpisma';
+import type { Girdi } from './Oyuncu';
+import { ALTIN, ENGEL, ENGEL_TIPLERI, type EngelTipi, KOVALAYAN, MAKS_DELTA, SERITLER, zorlukla } from './sabitler';
 import type { Kosu } from './Yol';
 
 const TIPLER = Object.keys(ENGEL_TIPLERI) as EngelTipi[];
@@ -28,9 +29,9 @@ export function satirUret(hiz: number): (EngelTipi | null)[] {
 
 // Nesne havuzu: sabit sayıda kutu. Boştaki kutu gizli bekler; yeni satır gelince
 // tipine göre boyanıp yolun ucuna konur, oyuncuyu geçince yine gizlenir.
-type Props = { kosu: RefObject<Kosu>; oyuncu: RefObject<Mesh>; altinKoy: RefObject<AltinKoy> };
+type Props = { kosu: RefObject<Kosu>; girdi: RefObject<Girdi>; oyuncu: RefObject<Mesh>; altinKoy: RefObject<AltinKoy> };
 
-export function Engeller({ kosu, oyuncu, altinKoy }: Props) {
+export function Engeller({ kosu, girdi, oyuncu, altinKoy }: Props) {
   const kutular = useRef<Mesh[]>([]);
   const sonrakiSatir = useRef(0); // sonraki satıra kalan mesafe (m)
   const geo = useMemo(() => new BoxGeometry(1, 1, 1), []);
@@ -46,6 +47,7 @@ export function Engeller({ kosu, oyuncu, altinKoy }: Props) {
     kutu.material = malzemeler[tip];
     kutu.scale.set(o.gen, o.yuk, o.der);
     kutu.position.set(SERITLER[serit], o.alt + o.yuk / 2, z);
+    kutu.userData.surtuldu = false;
     kutu.visible = true;
   }
 
@@ -60,6 +62,19 @@ export function Engeller({ kosu, oyuncu, altinKoy }: Props) {
     }
   }
 
+  // Sürtünme: halıcı peşine düşer, oyuncu yavaşlar; şerit değiştirirken çarptıysa
+  // geldiği şeride geri seker. Engel işaretlenir, ikinci kez sayılmaz.
+  function surtun(kutu: Mesh) {
+    kutu.userData.surtuldu = true;
+    const k = kosu.current;
+    const g = girdi.current;
+    const x = oyuncu.current.position.x;
+    k.kovalama = KOVALAYAN.sure;
+    k.hiz *= 1 - KOVALAYAN.yavaslama;
+    const hedef = SERITLER[g.serit];
+    if (Math.abs(hedef - x) > 0.05) g.serit += hedef > x ? -1 : 1;
+  }
+
   useFrame((_, delta) => {
     if (useOyun.getState().durum !== 'oynuyor') return;
     const adim = kosu.current.hiz * Math.min(delta, MAKS_DELTA);
@@ -67,9 +82,14 @@ export function Engeller({ kosu, oyuncu, altinKoy }: Props) {
     for (const kutu of kutular.current) {
       if (!kutu.visible) continue;
       kutu.position.z += adim;
-      if (carpisiyor(oyuncu.current, kutu, kutu.position.z - adim)) {
-        useOyun.getState().bitir(kosu.current.mesafe, kosu.current.altin);
-        return;
+      const oncekiZ = kutu.position.z - adim;
+      if (!kutu.userData.surtuldu && carpisiyor(oyuncu.current, kutu, oncekiZ)) {
+        // Önden çarpma ya da halıcı peşindeyken ikinci sürtünme: yakalandın.
+        if (!yandanMi(oyuncu.current, kutu, oncekiZ) || kosu.current.kovalama > 0) {
+          useOyun.getState().bitir(kosu.current.mesafe, kosu.current.altin);
+          return;
+        }
+        surtun(kutu);
       }
       if (kutu.position.z > ARKA_SINIR) kutu.visible = false;
     }

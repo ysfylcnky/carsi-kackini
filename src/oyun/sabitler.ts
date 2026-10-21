@@ -47,6 +47,19 @@ export const ENGEL = {
 export const zorlukla = (d: { ilk: number; son: number }, hiz: number) =>
   d.ilk + (d.son - d.ilk) * ((hiz - KOSU.baslangicHizi) / (KOSU.maksHiz - KOSU.baslangicHizi));
 
+// Yandan sürtünme: oyun bitmez, oyuncu sendeler ve halıcı amca yaklaşır.
+// Kovalama süresi içinde ikinci sürtünme yakalanmak demektir.
+export const KOVALAYAN = {
+  sure: 5, // sn; halıcının peşinde kaldığı süre
+  sendeleme: 0.5, // sn; oyuncunun sallandığı süre
+  yavaslama: 0.2, // sürtünmede hızın bu oranı kaybedilir
+  siyirma: 0.4, // m; x'te bundan az değen çarpma önden de olsa sürtünme sayılır
+  yakinZ: 2.5, // m; peşindeyken oyuncunun bu kadar arkasında
+  uzakZ: 12, // m; peşinde değilken kameranın arkasında, görünmez
+  takipHizi: 3,
+  boy: 1.6,
+};
+
 export const ALTIN = {
   havuz: 30, // ekranda aynı anda olabilecek en fazla altın
   diziOlasiligi: 0.6, // bir engel satırıyla birlikte altın dizisi gelme olasılığı
@@ -74,4 +87,5 @@ export const RENKLER = {
   cizgi: '#1F6FA8', // çini mavisi
   oyuncu: '#A8322D', // halı kırmızısı
   altin: '#E3B23C',
+  kovalayan: '#2E5E3A', // halıcının yeşil yeleği
 };
