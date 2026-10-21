@@ -7,7 +7,7 @@
 - [x] Hız zamanla artsın (üst sınırlı).
 - [x] Yukarı kaydır → zıplama (yerçekimi ile, havadayken tekrar zıplama yok).
 - [x] Aşağı kaydır → eğilme (kısa süre, çarpışma kutusu küçülür). Havadayken aşağı kaydır → hızlı iniş.
-- [ ] Duraklat butonu ve devam et.
+- [x] Duraklat butonu ve devam et.
 
 **Bitti sayılır:**
 - [ ] 2 dakika oynanınca yol bitmiyor, kasma/bellek artışı yok.

@@ -1,7 +1,8 @@
 import { Stack } from 'expo-router';
 import { useEffect, useMemo, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Girdi } from '@/oyun/Oyuncu';
 import { Sahne } from '@/oyun/Sahne';
@@ -9,6 +10,9 @@ import { KAYDIRMA_ESIGI, KOSU, ORTA_SERIT, SERITLER } from '@/oyun/sabitler';
 import { useOyun } from '@/store/oyun';
 
 export default function Oyun() {
+  const durum = useOyun((s) => s.durum);
+  const kenar = useSafeAreaInsets();
+
   // Ekran açılınca oyun başlar, kapanınca menü durumuna döner.
   useEffect(() => {
     useOyun.getState().basla();
@@ -30,6 +34,7 @@ export default function Oyun() {
         // Kural yanılıyor: ref render'da değil, kaydırma anında okunuyor.
         // eslint-disable-next-line react-hooks/refs
         .onStart((e) => {
+          if (useOyun.getState().durum !== 'oynuyor') return;
           const g = girdi.current;
           if (Math.abs(e.translationX) > Math.abs(e.translationY)) {
             const yon = e.translationX > 0 ? 1 : -1;
@@ -52,6 +57,39 @@ export default function Oyun() {
       <GestureDetector gesture={kaydirma}>
         <View style={StyleSheet.absoluteFill} />
       </GestureDetector>
+
+      {durum === 'oynuyor' && (
+        <Pressable style={[stiller.duraklat, { top: kenar.top + 12 }]} onPress={useOyun.getState().durdur} hitSlop={12}>
+          <Text style={stiller.duraklatYazi}>II</Text>
+        </Pressable>
+      )}
+
+      {durum === 'durdu' && (
+        <View style={stiller.perde}>
+          <Text style={stiller.baslik}>Duraklatıldı</Text>
+          <Pressable style={stiller.buton} onPress={useOyun.getState().devam}>
+            <Text style={stiller.butonYazi}>Devam</Text>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 }
+
+const stiller = StyleSheet.create({
+  duraklat: {
+    position: 'absolute',
+    right: 16,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  duraklatYazi: { fontSize: 20, fontWeight: 'bold', color: '#fff' },
+  perde: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center', gap: 32 },
+  baslik: { fontSize: 32, fontWeight: 'bold', color: '#E3B23C' },
+  buton: { backgroundColor: '#A8322D', paddingHorizontal: 48, paddingVertical: 16, borderRadius: 12 },
+  butonYazi: { fontSize: 24, fontWeight: 'bold', color: '#fff' },
+});

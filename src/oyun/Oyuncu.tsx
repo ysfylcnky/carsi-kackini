@@ -2,6 +2,8 @@ import { useFrame } from '@react-three/fiber/native';
 import { type RefObject, useRef } from 'react';
 import type { Mesh } from 'three';
 
+import { useOyun } from '@/store/oyun';
+
 import { EGILME, HIZLI_INIS_HIZI, KAMERA, MAKS_DELTA, RENKLER, SERIT_GECIS_HIZI, SERITLER, ZIPLAMA } from './sabitler';
 
 // Kaydırmanın bıraktığı istekler. Kaydırma bayrağı koyar, Oyuncu okuyup temizler.
@@ -18,6 +20,7 @@ export function Oyuncu({ girdi }: { girdi: RefObject<Girdi> }) {
   const hareket = useRef({ havada: false, t: 0, y: 0, hizliInis: false, egilmeKalan: 0 });
 
   useFrame(({ camera }, delta) => {
+    if (useOyun.getState().durum !== 'oynuyor') return; // duraklatınca oyuncu donar
     const dt = Math.min(delta, MAKS_DELTA);
     const g = girdi.current;
     const h = hareket.current;

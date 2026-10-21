@@ -2,6 +2,8 @@ import { useFrame } from '@react-three/fiber/native';
 import { type RefObject, useMemo, useRef } from 'react';
 import { BoxGeometry, type Group, MeshStandardMaterial, PlaneGeometry } from 'three';
 
+import { useOyun } from '@/store/oyun';
+
 import { KOSU, MAKS_DELTA, PARCA_SAYISI, PARCA_UZUNLUGU, RENKLER, SERIT_GENISLIGI, ZEMIN_GENISLIGI } from './sabitler';
 
 const CIZGI_ARALIGI = 4; // iki kesik çizgi arası (m); PARCA_UZUNLUGU'nu tam bölmeli
@@ -23,6 +25,7 @@ export function Yol({ kosu }: { kosu: RefObject<Kosu> }) {
   const cizgiMalz = useMemo(() => new MeshStandardMaterial({ color: RENKLER.cizgi }), []);
 
   useFrame((_, delta) => {
+    if (useOyun.getState().durum !== 'oynuyor') return; // duraklatınca yol durur
     const dt = Math.min(delta, MAKS_DELTA);
     const k = kosu.current;
     k.hiz = Math.min(KOSU.maksHiz, k.hiz + KOSU.ivme * dt);
