@@ -9,7 +9,8 @@ export const KAYDIRMA_ESIGI = 40; // pt; bundan kısa dokunuşlar şerit değiş
 export const KOSU_HIZI = 10; // m/sn, zeminin akma hızı
 
 export const ZEMIN_GENISLIGI = SERIT_GENISLIGI * 3 + 1;
-export const ZEMIN_UZUNLUGU = 120;
+export const PARCA_UZUNLUGU = 16; // tek yol parçası (m)
+export const PARCA_SAYISI = 8; // havuzdaki parça sayısı; toplam boy sisin ötesine uzanmalı
 
 export const KAMERA = {
   yukseklik: 3.5,
