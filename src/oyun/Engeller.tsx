@@ -5,18 +5,20 @@ import { BoxGeometry, type Mesh, MeshStandardMaterial } from 'three';
 import { useOyun } from '@/store/oyun';
 
 import { carpisiyor } from './carpisma';
-import { ENGEL, ENGEL_TIPLERI, type EngelTipi, MAKS_DELTA, SERITLER } from './sabitler';
+import { ENGEL, ENGEL_TIPLERI, type EngelTipi, MAKS_DELTA, SERITLER, zorlukla } from './sabitler';
 import type { Kosu } from './Yol';
 
 const TIPLER = Object.keys(ENGEL_TIPLERI) as EngelTipi[];
 const ARKA_SINIR = 5; // oyuncunun bu kadar arkasına geçen engel havuza döner
 const rastgele = (n: number) => Math.floor(Math.random() * n);
 
-// Bir satır: her şerit için engel tipi ya da boş (null). 1–3 engel konur ama
-// en az bir şerit geçilebilir kalır: üç şeridin hepsi tam boy olamaz.
-export function satirUret(): (EngelTipi | null)[] {
+// Bir satır: her şerit için engel tipi ya da boş (null). 1–3 engel konur (hız
+// arttıkça çoğu), ama en az bir şerit geçilebilir kalır: üçü birden tam boy olamaz.
+export function satirUret(hiz: number): (EngelTipi | null)[] {
   const satir: (EngelTipi | null)[] = [null, null, null];
-  const adet = 1 + rastgele(3);
+  let adet = 1;
+  if (Math.random() < zorlukla(ENGEL.ikinciEngel, hiz)) adet++;
+  if (Math.random() < zorlukla(ENGEL.ucuncuEngel, hiz)) adet++;
   const seritler = [0, 1, 2].sort(() => Math.random() - 0.5);
   for (let i = 0; i < adet; i++) satir[seritler[i]] = TIPLER[rastgele(TIPLER.length)];
   if (!satir.some((t) => t !== 'tam')) satir[seritler[0]] = 'alcak';
@@ -62,8 +64,9 @@ export function Engeller({ kosu, oyuncu }: { kosu: RefObject<Kosu>; oyuncu: RefO
     if (sonrakiSatir.current <= 0) {
       // Gecikilen mesafe kadar öne konur: satır aralığı kare hızından bağımsız kalır.
       const z = -ENGEL.cikisUzakligi - sonrakiSatir.current;
-      satirUret().forEach((tip, serit) => tip && engelKoy(tip, serit, z));
-      sonrakiSatir.current += kosu.current.hiz * ENGEL.satirSuresi;
+      const hiz = kosu.current.hiz;
+      satirUret(hiz).forEach((tip, serit) => tip && engelKoy(tip, serit, z));
+      sonrakiSatir.current += hiz * zorlukla(ENGEL.satirSuresi, hiz);
     }
   });
 

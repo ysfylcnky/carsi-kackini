@@ -37,8 +37,15 @@ export type EngelTipi = keyof typeof ENGEL_TIPLERI;
 export const ENGEL = {
   havuz: 24, // ekranda aynı anda olabilecek en fazla engel
   cikisUzakligi: 70, // engeller sisin bittiği yerde belirir
-  satirSuresi: 1.4, // sn; iki engel satırı arası
+  // sn; iki satır arası, hız arttıkça kısalır. 0.9 sn zıplayıp inmeye (0.7) ve
+  // iki şerit kaymaya yeter; altına inersen imkânsız diziler çıkabilir.
+  satirSuresi: { ilk: 1.6, son: 0.9 },
+  ikinciEngel: { ilk: 0.3, son: 0.7 }, // satırda 2. engel olma olasılığı
+  ucuncuEngel: { ilk: 0, son: 0.3 }, // 3. engel olasılığı
 };
+// Zorluk ayarı başlangıç hızında `ilk`, en yüksek hızda `son`; arası doğrusal.
+export const zorlukla = (d: { ilk: number; son: number }, hiz: number) =>
+  d.ilk + (d.son - d.ilk) * ((hiz - KOSU.baslangicHizi) / (KOSU.maksHiz - KOSU.baslangicHizi));
 
 export const KAMERA = {
   yukseklik: 3.5,

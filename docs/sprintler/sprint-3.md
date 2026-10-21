@@ -10,7 +10,7 @@
 - [x] Engeller de nesne havuzundan gelsin.
 - [x] Basit kutu (AABB) çarpışma kontrolü.
 - [x] Oyun bitti ekranı: mesafe, "Tekrar oyna", "Ana menü".
-- [ ] Zorluk: hız arttıkça engel sıklığı artsın.
+- [x] Zorluk: hız arttıkça engel sıklığı artsın.
 
 **Bitti sayılır:**
 - [ ] İmkânsız engel dizisi hiç çıkmıyor.
