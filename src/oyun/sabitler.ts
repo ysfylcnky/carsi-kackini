@@ -47,6 +47,17 @@ export const ENGEL = {
 export const zorlukla = (d: { ilk: number; son: number }, hiz: number) =>
   d.ilk + (d.son - d.ilk) * ((hiz - KOSU.baslangicHizi) / (KOSU.maksHiz - KOSU.baslangicHizi));
 
+export const ALTIN = {
+  havuz: 30, // ekranda aynı anda olabilecek en fazla altın
+  diziOlasiligi: 0.6, // bir engel satırıyla birlikte altın dizisi gelme olasılığı
+  yayOlasiligi: 0.5, // satırda alçak engel varsa dizinin onun üstünde yay olma olasılığı
+  diziBoyu: 5,
+  aralik: 2, // m; düz sıradaki iki altın arası
+  siraOnu: 3, // m; düz sıra engel satırının bu kadar önünden başlar
+  toplamaPayi: 0.9, // m; oyuncu merkezine x ve y'de bu kadar yakın altın toplanır
+  donmeHizi: 3, // rad/sn
+};
+
 export const KAMERA = {
   yukseklik: 3.5,
   geriMesafe: 6, // oyuncunun ne kadar arkasında
@@ -59,4 +70,5 @@ export const RENKLER = {
   zemin: '#E8D9B5', // kemer taşı
   cizgi: '#1F6FA8', // çini mavisi
   oyuncu: '#A8322D', // halı kırmızısı
+  altin: '#E3B23C',
 };

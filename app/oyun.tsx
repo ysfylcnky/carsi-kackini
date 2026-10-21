@@ -6,7 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Girdi } from '@/oyun/Oyuncu';
 import { Sahne } from '@/oyun/Sahne';
-import { KAYDIRMA_ESIGI, KOSU, ORTA_SERIT, SERITLER } from '@/oyun/sabitler';
+import { KAYDIRMA_ESIGI, ORTA_SERIT, SERITLER } from '@/oyun/sabitler';
+import { yeniKosu } from '@/oyun/Yol';
 import { useOyun } from '@/store/oyun';
 
 export default function Oyun() {
@@ -21,13 +22,13 @@ export default function Oyun() {
 
   // Girdi ve koşu ref'te: değişince React yeniden çizmez, useFrame okur.
   const girdi = useRef<Girdi>({ serit: ORTA_SERIT, zipla: false, egil: false });
-  const kosu = useRef({ hiz: KOSU.baslangicHizi, mesafe: 0 });
+  const kosu = useRef(yeniKosu());
   const [tur, setTur] = useState(0);
   const sonMesafe = useOyun((s) => s.sonMesafe);
 
   function tekrarOyna() {
     girdi.current = { serit: ORTA_SERIT, zipla: false, egil: false };
-    kosu.current = { hiz: KOSU.baslangicHizi, mesafe: 0 };
+    kosu.current = yeniKosu();
     setTur((t) => t + 1);
     useOyun.getState().basla();
   }

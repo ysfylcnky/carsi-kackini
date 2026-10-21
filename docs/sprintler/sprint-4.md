@@ -2,7 +2,7 @@
 
 **Hedef:** Oynamak için sebep: puan, rekor ve peşindeki halıcı.
 
-- [ ] Altınlar: düz sıra ve zıplama yayı şeklinde diziler; toplanınca kaybolsun.
+- [x] Altınlar: düz sıra ve zıplama yayı şeklinde diziler; toplanınca kaybolsun.
 - [ ] Skor = mesafe + altın; ekranda HUD (skor, altın sayısı).
 - [ ] Rekor ve toplam altın AsyncStorage'a kaydedilsin.
 - [ ] **Kovalayan mantığı:** yandan sürtünme (tam çarpma değil) → oyuncu sendeler, halıcı amca (şimdilik kutu) yaklaşır; birkaç saniye içinde ikinci sürtünme → yakalandın. Süre geçerse halıcı geride kalır.

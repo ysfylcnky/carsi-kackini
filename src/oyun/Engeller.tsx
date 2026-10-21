@@ -4,8 +4,9 @@ import { BoxGeometry, type Mesh, MeshStandardMaterial } from 'three';
 
 import { useOyun } from '@/store/oyun';
 
+import type { AltinKoy } from './Altinlar';
 import { carpisiyor } from './carpisma';
-import { ENGEL, ENGEL_TIPLERI, type EngelTipi, MAKS_DELTA, SERITLER, zorlukla } from './sabitler';
+import { ALTIN, ENGEL, ENGEL_TIPLERI, type EngelTipi, MAKS_DELTA, SERITLER, zorlukla } from './sabitler';
 import type { Kosu } from './Yol';
 
 const TIPLER = Object.keys(ENGEL_TIPLERI) as EngelTipi[];
@@ -27,7 +28,9 @@ export function satirUret(hiz: number): (EngelTipi | null)[] {
 
 // Nesne havuzu: sabit sayıda kutu. Boştaki kutu gizli bekler; yeni satır gelince
 // tipine göre boyanıp yolun ucuna konur, oyuncuyu geçince yine gizlenir.
-export function Engeller({ kosu, oyuncu }: { kosu: RefObject<Kosu>; oyuncu: RefObject<Mesh> }) {
+type Props = { kosu: RefObject<Kosu>; oyuncu: RefObject<Mesh>; altinKoy: RefObject<AltinKoy> };
+
+export function Engeller({ kosu, oyuncu, altinKoy }: Props) {
   const kutular = useRef<Mesh[]>([]);
   const sonrakiSatir = useRef(0); // sonraki satıra kalan mesafe (m)
   const geo = useMemo(() => new BoxGeometry(1, 1, 1), []);
@@ -44,6 +47,17 @@ export function Engeller({ kosu, oyuncu }: { kosu: RefObject<Kosu>; oyuncu: RefO
     kutu.scale.set(o.gen, o.yuk, o.der);
     kutu.position.set(SERITLER[serit], o.alt + o.yuk / 2, z);
     kutu.visible = true;
+  }
+
+  // Alçak engel varsa bazen üstüne yay, yoksa boş şeride düz sıra.
+  function altinDizisiKoy(satir: (EngelTipi | null)[], z: number, hiz: number) {
+    if (Math.random() > ALTIN.diziOlasiligi) return;
+    const alcak = satir.indexOf('alcak');
+    if (alcak >= 0 && Math.random() < ALTIN.yayOlasiligi) altinKoy.current(alcak, z, hiz, true);
+    else {
+      const bos = satir.indexOf(null);
+      if (bos >= 0) altinKoy.current(bos, z, hiz, false);
+    }
   }
 
   useFrame((_, delta) => {
@@ -65,7 +79,9 @@ export function Engeller({ kosu, oyuncu }: { kosu: RefObject<Kosu>; oyuncu: RefO
       // Gecikilen mesafe kadar öne konur: satır aralığı kare hızından bağımsız kalır.
       const z = -ENGEL.cikisUzakligi - sonrakiSatir.current;
       const hiz = kosu.current.hiz;
-      satirUret(hiz).forEach((tip, serit) => tip && engelKoy(tip, serit, z));
+      const satir = satirUret(hiz);
+      satir.forEach((tip, serit) => tip && engelKoy(tip, serit, z));
+      altinDizisiKoy(satir, z, hiz);
       sonrakiSatir.current += hiz * zorlukla(ENGEL.satirSuresi, hiz);
     }
   });
