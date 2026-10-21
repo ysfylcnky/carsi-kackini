@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | Son tamamlanan sprint | 1 — İskelet: küp karakter, 3 şerit |
-| Aktif sprint | — |
+| Aktif sprint | Sprint 2 (başlangıç: 2026-10-21) |
 | Sıradaki | Sprint 2 — Sonsuz yol, zıplama, eğilme |
 | Son güncelleme | 2026-10-21 |
 
