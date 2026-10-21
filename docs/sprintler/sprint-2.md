@@ -2,7 +2,7 @@
 
 **Hedef:** Durmadan ilerleyen yol ve tam hareket seti.
 
-- [ ] zustand store: oyun durumu (`menu` / `oynuyor` / `durdu` / `bitti`), hız, mesafe.
+- [x] zustand store: oyun durumu (`menu` / `oynuyor` / `durdu` / `bitti`), hız, mesafe.
 - [ ] Yol parçaları (segment): sabit sayıda parça, oyuncunun arkasında kalan parça öne taşınır (nesne havuzu).
 - [ ] Hız zamanla artsın (üst sınırlı).
 - [ ] Yukarı kaydır → zıplama (yerçekimi ile, havadayken tekrar zıplama yok).

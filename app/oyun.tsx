@@ -1,12 +1,19 @@
 import { Stack } from 'expo-router';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 import { Sahne } from '@/oyun/Sahne';
 import { KAYDIRMA_ESIGI, ORTA_SERIT, SERITLER } from '@/oyun/sabitler';
+import { useOyun } from '@/store/oyun';
 
 export default function Oyun() {
+  // Ekran açılınca oyun başlar, kapanınca menü durumuna döner.
+  useEffect(() => {
+    useOyun.getState().basla();
+    return () => useOyun.getState().menuyeDon();
+  }, []);
+
   // Hedef şerit ref'te: değişince React yeniden çizmez, useFrame okur.
   const serit = useRef(ORTA_SERIT);
 
