@@ -7,6 +7,13 @@ export const ORTA_SERIT = 1;
 export const ZEMIN_GENISLIGI = SERIT_GENISLIGI * 3 + 1;
 export const ZEMIN_UZUNLUGU = 120;
 
+export const KAMERA = {
+  yukseklik: 3.5,
+  geriMesafe: 6, // oyuncunun ne kadar arkasında
+  ileriBakis: 8, // oyuncunun ne kadar önüne bakıyor
+  takipHizi: 6, // büyüdükçe kamera oyuncuya daha sıkı yapışır
+};
+
 export const RENKLER = {
   gokyuzu: '#3B2A20', // koyu ceviz, sisle aynı renk
   zemin: '#E8D9B5', // kemer taşı

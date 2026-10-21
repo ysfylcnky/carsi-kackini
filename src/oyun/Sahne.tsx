@@ -1,11 +1,11 @@
 import { Canvas } from '@react-three/fiber/native';
 
 import { Oyuncu } from './Oyuncu';
-import { RENKLER, ZEMIN_GENISLIGI, ZEMIN_UZUNLUGU } from './sabitler';
+import { KAMERA, RENKLER, ZEMIN_GENISLIGI, ZEMIN_UZUNLUGU } from './sabitler';
 
 export function Sahne() {
   return (
-    <Canvas camera={{ position: [0, 3.5, 6], fov: 60 }}>
+    <Canvas camera={{ position: [0, KAMERA.yukseklik, KAMERA.geriMesafe], fov: 60 }}>
       <color attach="background" args={[RENKLER.gokyuzu]} />
       <fog attach="fog" args={[RENKLER.gokyuzu, 20, 70]} />
       <ambientLight intensity={0.6} />
