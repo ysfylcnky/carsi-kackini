@@ -10,8 +10,8 @@
 - [x] Hız / engel / altın değerlerini tek dosyada topla (`src/oyun/sabitler.ts`) ve dengele.
 
 **Bitti sayılır:**
-- [ ] Uygulama kapatılıp açılınca rekor duruyor.
-- [ ] Sendeleme + yakalanma mekaniği anlaşılır.
+- [x] Uygulama kapatılıp açılınca rekor duruyor.
+- [x] Sendeleme + yakalanma mekaniği anlaşılır.
 
 **Telefonda test:** Arkadaşına oynat, hiçbir şey anlatma; ne anlamadığını not et.
 
