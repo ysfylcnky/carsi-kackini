@@ -12,6 +12,9 @@ const ZIPLAMA_SURESI = 0.7; // sn, kalkıştan inişe
 const YERCEKIMI = (8 * ZIPLAMA_YUKSEKLIGI) / ZIPLAMA_SURESI ** 2;
 export const ZIPLAMA = { sure: ZIPLAMA_SURESI, yercekimi: YERCEKIMI, kalkisHizi: (YERCEKIMI * ZIPLAMA_SURESI) / 2 };
 
+export const HIZLI_INIS_HIZI = 20; // m/sn; havadayken aşağı kaydırınca
+export const EGILME = { sure: 0.8, boy: 0.5 }; // sn, normal boyun oranı
+
 export const KOSU = {
   baslangicHizi: 10, // m/sn
   maksHiz: 25, // m/sn, hız buradan sonra artmaz

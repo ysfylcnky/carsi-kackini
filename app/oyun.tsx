@@ -16,11 +16,11 @@ export default function Oyun() {
   }, []);
 
   // Girdi ve koşu ref'te: değişince React yeniden çizmez, useFrame okur.
-  const girdi = useRef<Girdi>({ serit: ORTA_SERIT, zipla: false });
+  const girdi = useRef<Girdi>({ serit: ORTA_SERIT, zipla: false, egil: false });
   const kosu = useRef({ hiz: KOSU.baslangicHizi, mesafe: 0 });
 
   // Parmak herhangi bir yönde eşiği geçince bir kez tetiklenir; baskın eksen
-  // yönü belirler: yatay = bir şerit, yukarı = zıpla.
+  // yönü belirler: yatay = bir şerit, yukarı = zıpla, aşağı = eğil.
   const kaydirma = useMemo(
     () =>
       Gesture.Pan()
@@ -36,6 +36,8 @@ export default function Oyun() {
             g.serit = Math.min(SERITLER.length - 1, Math.max(0, g.serit + yon));
           } else if (e.translationY < 0) {
             g.zipla = true;
+          } else {
+            g.egil = true;
           }
         }),
     [],

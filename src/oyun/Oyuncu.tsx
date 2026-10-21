@@ -2,42 +2,63 @@ import { useFrame } from '@react-three/fiber/native';
 import { type RefObject, useRef } from 'react';
 import type { Mesh } from 'three';
 
-import { KAMERA, MAKS_DELTA, RENKLER, SERIT_GECIS_HIZI, SERITLER, ZIPLAMA } from './sabitler';
+import { EGILME, HIZLI_INIS_HIZI, KAMERA, MAKS_DELTA, RENKLER, SERIT_GECIS_HIZI, SERITLER, ZIPLAMA } from './sabitler';
 
 // Kaydırmanın bıraktığı istekler. Kaydırma bayrağı koyar, Oyuncu okuyup temizler.
 export type Girdi = {
   serit: number; // 0 sol, 1 orta, 2 sağ
   zipla: boolean;
+  egil: boolean;
 };
 
 // Şimdilik karakter yerine küp.
 export function Oyuncu({ girdi }: { girdi: RefObject<Girdi> }) {
   const kup = useRef<Mesh>(null!);
-  const hava = useRef({ havada: false, t: 0 }); // t: kalkıştan beri geçen süre
+  // t: kalkıştan beri geçen süre, y: yerden yükseklik
+  const hareket = useRef({ havada: false, t: 0, y: 0, hizliInis: false, egilmeKalan: 0 });
 
   useFrame(({ camera }, delta) => {
     const dt = Math.min(delta, MAKS_DELTA);
     const g = girdi.current;
-    const h = hava.current;
+    const h = hareket.current;
     const p = kup.current.position;
 
-    // Havadayken gelen zıplama isteği yok sayılır.
+    // Havadayken gelen zıplama isteği yok sayılır; eğilirken zıplamak eğilmeyi bitirir.
     if (g.zipla) {
       g.zipla = false;
       if (!h.havada) {
         h.havada = true;
         h.t = 0;
+        h.hizliInis = false;
+        h.egilmeKalan = 0;
+      }
+    }
+    // Aşağı: havadaysa hızlı iniş, yerdeyse eğilme.
+    if (g.egil) {
+      g.egil = false;
+      if (h.havada) h.hizliInis = true;
+      else h.egilmeKalan = EGILME.sure;
+    }
+
+    if (h.havada) {
+      if (h.hizliInis) {
+        h.y -= HIZLI_INIS_HIZI * dt;
+      } else {
+        // Yükseklik formülle (v₀t − ½gt²): her zıplama aynı yükseklik ve sürede.
+        h.t += dt;
+        h.y = h.t >= ZIPLAMA.sure ? 0 : ZIPLAMA.kalkisHizi * h.t - (ZIPLAMA.yercekimi * h.t * h.t) / 2;
+      }
+      if (h.y <= 0) {
+        h.y = 0;
+        h.havada = false;
       }
     }
 
-    // Yükseklik formülle (v₀t − ½gt²): her zıplama aynı yükseklik ve sürede.
-    let y = 0;
-    if (h.havada) {
-      h.t += dt;
-      if (h.t >= ZIPLAMA.sure) h.havada = false;
-      else y = ZIPLAMA.kalkisHizi * h.t - (ZIPLAMA.yercekimi * h.t * h.t) / 2;
-    }
-    p.y = 0.5 + y;
+    // Eğilince küp basıklaşır; Sprint 3'te çarpışma kutusu da bu boyu kullanacak.
+    h.egilmeKalan = Math.max(0, h.egilmeKalan - dt);
+    const boy = h.egilmeKalan > 0 ? EGILME.boy : 1;
+    kup.current.scale.y = boy;
+    p.y = boy / 2 + h.y;
 
     // 1 - e^(-hız·delta): kare hızından bağımsız lerp oranı.
     p.x += (SERITLER[g.serit] - p.x) * (1 - Math.exp(-SERIT_GECIS_HIZI * dt));
