@@ -25,6 +25,8 @@ export const MAKS_DELTA = 0.1; // sn; takılma/duraklatma sonrası tek karede s�
 export const ZEMIN_GENISLIGI = SERIT_GENISLIGI * 3 + 1;
 export const PARCA_UZUNLUGU = 16; // tek yol parçası (m)
 export const PARCA_SAYISI = 8; // havuzdaki parça sayısı; toplam boy sisin ötesine uzanmalı
+export const SIS = { yakin: 20, uzak: 70 }; // m; sis yakında başlar, uzakta her şeyi gizler
+export const HAVUZA_DONUS = 5; // m; oyuncunun bu kadar arkasına geçen engel / altın havuza döner
 
 // Engel boyutları (m); alt: kutunun yerden yüksekliği. Şimdilik renkli kutular.
 export const ENGEL_TIPLERI = {
@@ -36,7 +38,8 @@ export type EngelTipi = keyof typeof ENGEL_TIPLERI;
 
 export const ENGEL = {
   havuz: 24, // ekranda aynı anda olabilecek en fazla engel
-  cikisUzakligi: 70, // engeller sisin bittiği yerde belirir
+  cikisUzakligi: SIS.uzak, // engeller sisin bittiği yerde belirir
+  ilkSatir: 30, // m; oyun başında ilk satır bu uzaklıkta, yolun görünen kısmı satırlarla dolu başlar
   // sn; iki satır arası, hız arttıkça kısalır. 0.9 sn zıplayıp inmeye (0.7) ve
   // iki şerit kaymaya yeter; altına inersen imkânsız diziler çıkabilir.
   satirSuresi: { ilk: 1.6, son: 0.9 },

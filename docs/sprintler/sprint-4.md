@@ -7,7 +7,7 @@
 - [x] Rekor ve toplam altın AsyncStorage'a kaydedilsin.
 - [x] **Kovalayan mantığı:** yandan sürtünme (tam çarpma değil) → oyuncu sendeler, halıcı amca (şimdilik kutu) yaklaşır; birkaç saniye içinde ikinci sürtünme → yakalandın. Süre geçerse halıcı geride kalır.
 - [x] Oyun bitti ekranında "Yeni rekor!" gösterimi.
-- [ ] Hız / engel / altın değerlerini tek dosyada topla (`src/oyun/sabitler.ts`) ve dengele.
+- [x] Hız / engel / altın değerlerini tek dosyada topla (`src/oyun/sabitler.ts`) ve dengele.
 
 **Bitti sayılır:**
 - [ ] Uygulama kapatılıp açılınca rekor duruyor.

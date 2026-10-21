@@ -4,10 +4,9 @@ import { CylinderGeometry, type Mesh, MeshStandardMaterial } from 'three';
 
 import { useOyun } from '@/store/oyun';
 
-import { ALTIN, MAKS_DELTA, RENKLER, SERITLER, ZIPLAMA } from './sabitler';
+import { ALTIN, HAVUZA_DONUS, MAKS_DELTA, RENKLER, SERITLER, ZIPLAMA } from './sabitler';
 import type { Kosu } from './Yol';
 
-const ARKA_SINIR = 5; // oyuncunun bu kadar arkasına geçen altın havuza döner
 const ZIPLAMA_YUKSEKLIGI = (ZIPLAMA.yercekimi * ZIPLAMA.sure ** 2) / 8;
 
 // Engeller satır üretince çağırır: yay = alçak engelin üstünde zıplama yayı, değilse düz sıra.
@@ -53,8 +52,8 @@ export function Altinlar({ kosu, oyuncu, koy }: { kosu: RefObject<Kosu>; oyuncu:
       altin.rotation.y += ALTIN.donmeHizi * dt;
       // Bu karede oyuncunun z'sinden geçtiyse ve x/y'de yakınsa toplanır (düşük FPS'te de kaçmaz).
       const yakin = Math.abs(p.x - o.x) < ALTIN.toplamaPayi && Math.abs(p.y - o.y) < ALTIN.toplamaPayi;
-      if ((yakin && p.z > o.z - 0.5 && p.z - adim < o.z + 0.5) || p.z > ARKA_SINIR) {
-        if (p.z <= ARKA_SINIR) kosu.current.altin++;
+      if ((yakin && p.z > o.z - 0.5 && p.z - adim < o.z + 0.5) || p.z > HAVUZA_DONUS) {
+        if (p.z <= HAVUZA_DONUS) kosu.current.altin++;
         altin.visible = false;
       }
     }

@@ -7,11 +7,10 @@ import { useOyun } from '@/store/oyun';
 import type { AltinKoy } from './Altinlar';
 import { carpisiyor, yandanMi } from './carpisma';
 import type { Girdi } from './Oyuncu';
-import { ALTIN, ENGEL, ENGEL_TIPLERI, type EngelTipi, KOVALAYAN, MAKS_DELTA, SERITLER, zorlukla } from './sabitler';
+import { ALTIN, ENGEL, ENGEL_TIPLERI, type EngelTipi, HAVUZA_DONUS, KOVALAYAN, MAKS_DELTA, SERITLER, zorlukla } from './sabitler';
 import type { Kosu } from './Yol';
 
 const TIPLER = Object.keys(ENGEL_TIPLERI) as EngelTipi[];
-const ARKA_SINIR = 5; // oyuncunun bu kadar arkasına geçen engel havuza döner
 const rastgele = (n: number) => Math.floor(Math.random() * n);
 
 // Bir satır: her şerit için engel tipi ya da boş (null). 1–3 engel konur (hız
@@ -33,7 +32,9 @@ type Props = { kosu: RefObject<Kosu>; girdi: RefObject<Girdi>; oyuncu: RefObject
 
 export function Engeller({ kosu, girdi, oyuncu, altinKoy }: Props) {
   const kutular = useRef<Mesh[]>([]);
-  const sonrakiSatir = useRef(0); // sonraki satıra kalan mesafe (m)
+  // Sonraki satıra kalan mesafe (m). Eksi başlar: ilk satır ilkSatir'da, sonrakiler
+  // ilk karelerde normal aralıkla arkasına dizilir (ilk engel için beklenmez).
+  const sonrakiSatir = useRef(ENGEL.ilkSatir - ENGEL.cikisUzakligi);
   const geo = useMemo(() => new BoxGeometry(1, 1, 1), []);
   const malzemeler = useMemo(
     () => Object.fromEntries(TIPLER.map((t) => [t, new MeshStandardMaterial({ color: ENGEL_TIPLERI[t].renk })])) as Record<EngelTipi, MeshStandardMaterial>,
@@ -91,7 +92,7 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy }: Props) {
         }
         surtun(kutu);
       }
-      if (kutu.position.z > ARKA_SINIR) kutu.visible = false;
+      if (kutu.position.z > HAVUZA_DONUS) kutu.visible = false;
     }
 
     sonrakiSatir.current -= adim;
