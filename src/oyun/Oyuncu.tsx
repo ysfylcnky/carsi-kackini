@@ -35,11 +35,11 @@ export function Oyuncu({ girdi, kup }: { girdi: RefObject<Girdi>; kup: RefObject
         h.egilmeKalan = 0;
       }
     }
-    // Aşağı: havadaysa hızlı iniş, yerdeyse eğilme.
+    // Aşağı: eğilme başlar; havadaysa ayrıca hızlı iner, yere eğilmiş olarak düşer.
     if (g.egil) {
       g.egil = false;
       if (h.havada) h.hizliInis = true;
-      else h.egilmeKalan = EGILME.sure;
+      h.egilmeKalan = EGILME.sure;
     }
 
     if (h.havada) {
