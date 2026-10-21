@@ -11,8 +11,8 @@
 - [x] Zemin sabit hızla akıyor gibi görünsün (zemin dokusu veya çizgiler kayıyor).
 
 **Bitti sayılır:**
-- [ ] iPhone ve Android'de Expo Go (veya development build) ile açılıyor.
-- [ ] Kaydırınca küp anında ve akıcı şerit değiştiriyor, dışarı taşmıyor.
+- [x] iPhone ve Android'de Expo Go (veya development build) ile açılıyor.
+- [x] Kaydırınca küp anında ve akıcı şerit değiştiriyor, dışarı taşmıyor.
 
 **Telefonda test:** Hızlı art arda sağ-sağ-sol kaydır; küp sınırda kalıyor mu, takılma var mı?
 
