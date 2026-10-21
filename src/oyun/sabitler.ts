@@ -1,0 +1,14 @@
+// Oyunun ayar sayıları tek yerde. Birimler: metre, saniye.
+
+export const SERIT_GENISLIGI = 2;
+export const SERITLER = [-SERIT_GENISLIGI, 0, SERIT_GENISLIGI]; // sol, orta, sağ şeridin x konumu
+export const ORTA_SERIT = 1;
+
+export const ZEMIN_GENISLIGI = SERIT_GENISLIGI * 3 + 1;
+export const ZEMIN_UZUNLUGU = 120;
+
+export const RENKLER = {
+  gokyuzu: '#3B2A20', // koyu ceviz, sisle aynı renk
+  zemin: '#E8D9B5', // kemer taşı
+  oyuncu: '#A8322D', // halı kırmızısı
+};

@@ -14,8 +14,8 @@ export default function AnaMenu() {
 }
 
 const stiller = StyleSheet.create({
-  kap: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#2b1d14', gap: 32 },
-  baslik: { fontSize: 36, fontWeight: 'bold', color: '#f2c14e' },
-  buton: { backgroundColor: '#c0392b', paddingHorizontal: 48, paddingVertical: 16, borderRadius: 12 },
+  kap: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#3B2A20', gap: 32 },
+  baslik: { fontSize: 36, fontWeight: 'bold', color: '#E3B23C' },
+  buton: { backgroundColor: '#A8322D', paddingHorizontal: 48, paddingVertical: 16, borderRadius: 12 },
   butonYazi: { fontSize: 24, fontWeight: 'bold', color: '#fff' },
 });
