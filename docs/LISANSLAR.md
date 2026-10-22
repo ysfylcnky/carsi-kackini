@@ -5,3 +5,4 @@ Projeye giren her dış varlık (model, doku, ses, müzik, font) buraya yazılı
 | Dosya | Tür | Kaynak (link) | Yazar | Lisans | Atıf gerekli mi? |
 |---|---|---|---|---|---|
 | assets/models/turist/turist.glb | 3D model (animasyonlu) | Meshy Pro ile üretildi (Ekim 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
+| assets/models/turist/canta.glb | 3D model | Meshy Pro ile üretildi (Ekim 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
