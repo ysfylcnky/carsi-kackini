@@ -7,8 +7,8 @@
 | Stil | **Low-poly, stilize**, sıcak ve neşeli. Gerçekçi değil → hem performans hem tutarlılık. |
 | His | Kalabalık, renkli, ışıl ışıl çarşı; komik kovalamaca |
 | Kamera | Oyuncunun arkasında, hafif yukarıda, geniş açı |
-| Işık | Sıcak sarı/turuncu lamba ışıkları, kemerlerden süzülen yumuşak ışık |
-| Sis | Sıcak tonlu hafif sis — uzaktaki parçaları gizler, performansa da yardım eder |
+| Işık | Kendi ışığını veren (emissive) lambalar + hale sprite'ı, dokuya pişirilmiş (baked) ışık. Gerçek bloom yok (performans) |
+| Sis | Sıcak turuncu sis — uzaktaki parçaları gizler, performansa da yardım eder |
 
 ### Renk paleti (başlangıç)
 
@@ -24,6 +24,8 @@
 
 ## 2. Karakterler
 
+> Sprint 6'da gelir: iskeletli (rig) ve animasyonlu model. Sprint 5'te oyuncu/kovalayan geçici hâliyle kalır.
+
 | | 🧳 Turist (oyuncu) | 🧔 Halıcı Amca (kovalayan) |
 |---|---|---|
 | Görünüş | Sırt çantası, güneş şapkası, boynunda fotoğraf makinesi, şort | Kalın bıyık, yelek, omzunda rulo halı, elinde çay bardağı |
@@ -34,22 +36,25 @@
 
 ## 3. Sahne modülleri
 
-| Modül | İşlev | Not |
-|---|---|---|
-| Taş zemin (3 şerit) | Yol parçası | Basit, Blender'da kendin yapabilirsin |
-| Kemerli tavan | Kapalıçarşı hissinin ana kaynağı | Tekrarlanan modül |
-| Dükkân cepheleri | Kuyumcu, halıcı, baharatçı, lambacı, çaycı | 4-5 varyasyon, renk değişimleriyle çoğalt |
-| Halı rulosu, baharat çuvalı | Zıplanacak engel | Alçak |
-| Sarkan lamba grubu | Eğilinecek engel | Renkli cam (Osmanlı lambası) |
-| Çaycı tepsisi, hamal, turist grubu | Şerit kapatan engel | Tam boy |
-| Altın sikke | Toplanan | Dönen, parlayan |
-| Uçan halı, lokum, nazar | Güçlendirme | Hafif yukarı-aşağı süzülsün |
+| Modül | İşlev | Kaynak | Not |
+|---|---|---|---|
+| Taş zemin (3 şerit) | Yol parçası | Kod (basit geometri) | — |
+| Kemerli tavan | Kapalıçarşı hissinin ana kaynağı | Kod (basit geometri) | İznik desenli tavan dokusu |
+| Kemerler | Tekrarlanan modül | Kod (basit geometri) | Siyah-beyaz çizgili taş |
+| Dükkân cepheleri | Yan duvarlar | Doku | `docs/konsept/dukkanlar.png` 4 parçaya bölünür, yan duvarlara giydirilir (3D model yok) |
+| Halı rulosu, baharat çuvalı | Zıplanacak engel | Meshy | Alçak |
+| Sarkan lamba grubu | Eğilinecek engel | Meshy | Renkli cam (Osmanlı lambası), kendi ışığını verir |
+| Çaycı, hamal, turist grubu | Şerit kapatan engel | Meshy | Tam boy |
+| Altın sikke | Toplanan | Kod (basit geometri) | Dönen, parlayan |
+| Uçan halı, lokum kutusu, nazar | Güçlendirme | Meshy | Hafif yukarı-aşağı süzülsün |
 
 **Performans bütçesi (başlangıç hedefi):**
 
 | Ölçü | Hedef |
 |---|---|
 | Ekrandaki toplam üçgen | ~100-150 bin altı |
+| Küçük model (çuval, halı rulosu, lamba, lokum, uçan halı, nazar) | 1-3 bin üçgen |
+| Büyük model (çaycı, hamal, turist grubu) | 5-10 bin üçgen |
 | Model dosyası | Her biri ~2 MB altı (`.glb`, sıkıştırılmış) |
 | Doku | 1024px, mümkünse ortak atlas |
 | Gölge | Kapalı başla |
@@ -106,3 +111,4 @@
 |---|---|
 | 2026-10-20 | Oyun adı "Çarşı Kaçkını", tema Kapalıçarşı, kovalayan halıcı amca |
 | 2026-10-21 | Turist ve halıcı amca modelleri: şimdilik hazır CC0 low-poly karakterle (Quaternius / Kenney, animasyonlu) başla, Blender'da renk/aksesuar ekle. Konsepte göre sonra değiştirilebilir: modeli yükleyen bileşen tek dosyada kalsın, animasyon adları (koş, zıpla, kay, düş) sabit tutulsun |
+| 2026-10-22 | Sprint 5 varlık planı: dükkân cepheleri konsept görselden doku; zemin, tavan, kemer, sikke kodda; engel ve güçlendirmeler Meshy'den; karakterler Sprint 6'ya (iskeletli, animasyonlu); gerçek bloom yerine emissive + hale sprite'ı + baked ışık |
