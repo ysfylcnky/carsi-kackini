@@ -26,6 +26,9 @@ expo-env.d.ts
 # Referans görseller (sadece yerelde)
 assets/referans/
 
+# Meshy'den inen ham modeller (sıkıştırılmışlar assets/models/ içinde)
+assets/models/ham/
+
 # Sistem
 .DS_Store
 Thumbs.db
