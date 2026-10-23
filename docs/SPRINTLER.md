@@ -33,3 +33,4 @@ Her sprintin görevleri kendi dosyasında: `docs/sprintler/sprint-N.md`
 | Fikir | Hangi sprintte geldi |
 |---|---|
 | three'yi 0.186+ sürümüne yükselt (0.186'daki `process.emitWarning` RN'de çöküyor; R3F/three düzeltince) | 1 |
+| Yakındaki dükkânlar Meshy 3D modeli olsun; şimdiki 2D dükkân duvarı (`Carsi.tsx`) uzak görünüm (LOD) olarak kalır | 5 |
