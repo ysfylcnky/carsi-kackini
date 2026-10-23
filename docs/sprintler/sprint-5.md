@@ -19,7 +19,7 @@
 - [x] Taş zemin.
 - [x] Dükkân önü süsleri (çuval / halı).
 - [x] Hareketsiz engel kutuları → `cuval`, `hali`, `lamba` modelleri.
-- [ ] Altın sikke (silindir).
+- [x] Altın sikke (silindir).
 - [ ] Işık ve sis.
 - [ ] FPS ve üçgen ölçümü.
 - [ ] `docs/LISANSLAR.md` güncelle.

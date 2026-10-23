@@ -81,6 +81,8 @@ export const ALTIN = {
   siraOnu: 3, // m; düz sıra engel satırının bu kadar önünden başlar
   toplamaPayi: 0.9, // m; oyuncu merkezine x ve y'de bu kadar yakın altın toplanır
   donmeHizi: 3, // rad/sn
+  yaricap: 0.3, // m; sikke
+  kalinlik: 0.05,
 };
 
 export const ALTIN_PUANI = 10; // skor = metre + altın × bu

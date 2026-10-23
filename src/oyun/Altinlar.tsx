@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber/native';
 import { type RefObject, useEffect, useMemo, useRef } from 'react';
-import { CylinderGeometry, type Mesh, MeshStandardMaterial } from 'three';
+import { CylinderGeometry, type Mesh, MeshLambertMaterial } from 'three';
 
 import { useOyun } from '@/store/oyun';
 
@@ -16,8 +16,9 @@ export type AltinKoy = (serit: number, z: number, hiz: number, yay: boolean) => 
 // arkada kalınca yine gizlenir.
 export function Altinlar({ kosu, oyuncu, koy }: { kosu: RefObject<Kosu>; oyuncu: RefObject<Mesh>; koy: RefObject<AltinKoy> }) {
   const altinlar = useRef<Mesh[]>([]);
-  const geo = useMemo(() => new CylinderGeometry(0.35, 0.35, 0.08, 16).rotateX(Math.PI / 2), []); // yüzü kameraya dönük disk
-  const malz = useMemo(() => new MeshStandardMaterial({ color: RENKLER.altin, emissive: RENKLER.altin, emissiveIntensity: 0.3 }), []);
+  // Altın sikke: ince silindir, yüzü kameraya dönük. Hafif kendi ışığı: çarşının loş yerinde de seçilir.
+  const geo = useMemo(() => new CylinderGeometry(ALTIN.yaricap, ALTIN.yaricap, ALTIN.kalinlik, 20).rotateX(Math.PI / 2), []);
+  const malz = useMemo(() => new MeshLambertMaterial({ color: RENKLER.altin, emissive: RENKLER.altin, emissiveIntensity: 0.35 }), []);
 
   useEffect(() => {
     koy.current = (serit, z, hiz, yay) => {
