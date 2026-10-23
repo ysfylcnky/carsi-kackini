@@ -1,14 +1,14 @@
 import { useFrame } from '@react-three/fiber/native';
 import { type RefObject, useMemo, useRef } from 'react';
-import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial } from 'three';
+import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial } from 'three';
 
 import { useOyun } from '@/store/oyun';
 
 import type { AltinKoy } from './Altinlar';
 import { carpisiyor, yandanMi } from './carpisma';
-import { type ModelAdi, useModeller } from './modeller';
+import { haleDokusu, type ModelAdi, useModeller } from './modeller';
 import type { Girdi } from './Oyuncu';
-import { ALTIN, ENGEL, ENGEL_TIPLERI, type EngelTipi, HAVUZA_DONUS, KOVALAYAN, MAKS_DELTA, SERITLER, TAM_ENGEL_RENGI, zorlukla } from './sabitler';
+import { ALTIN, ENGEL, ENGEL_TIPLERI, type EngelTipi, HAVUZA_DONUS, ISIK, KOVALAYAN, MAKS_DELTA, SERITLER, TAM_ENGEL_RENGI, zorlukla } from './sabitler';
 import type { Kosu } from './Yol';
 
 const TIPLER = Object.keys(ENGEL_TIPLERI) as EngelTipi[];
@@ -17,6 +17,7 @@ const rastgele = (n: number) => Math.floor(Math.random() * n);
 // Her tipin olası görünüşleri; engel konunca biri rastgele seçilir. kutu: modeli Sprint 6'da gelecek.
 const GORUNUSLER: Record<EngelTipi, (ModelAdi | 'kutu')[]> = { alcak: ['cuval', 'hali'], lamba: ['lamba'], tam: ['kutu'] };
 const ZINCIR = { ust: 8, yaricap: 0.03, renk: '#3A2A1E' }; // lamba zinciri tavana (m)
+const LAMBA_HALESI = 2.2; // m; lambanın çevresindeki parıltı sprite'ı
 
 // Bir satır: her şerit için engel tipi ya da boş (null). 1–3 engel konur (hız
 // arttıkça çoğu), ama en az bir şerit geçilebilir kalır: üçü birden tam boy olamaz.
@@ -34,7 +35,7 @@ export function satirUret(hiz: number): (EngelTipi | null)[] {
 // Görünüş grubu engel grubunun içinde durur; engel grubu çarpışma kutusu boyunda ölçeklenir.
 // Bu grup o ölçeği geri alır: içinde birim yine metre, köken kutunun tabanının ortası.
 // Model oranı bozulmadan kutuya sığar ve tabana oturur.
-function gorunusKur(tip: EngelTipi, model: Mesh) {
+function gorunusKur(tip: EngelTipi, model: Mesh, hale: SpriteMaterial) {
   const o = ENGEL_TIPLERI[tip];
   const g = new Group();
   g.scale.set(1 / o.gen, 1 / o.yuk, 1 / o.der);
@@ -50,6 +51,10 @@ function gorunusKur(tip: EngelTipi, model: Mesh) {
     const zincir = new Mesh(new CylinderGeometry(ZINCIR.yaricap, ZINCIR.yaricap, boy, 4), new MeshBasicMaterial({ color: ZINCIR.renk }));
     zincir.position.y = tepe + boy / 2;
     g.add(zincir);
+    const parilti = new Sprite(hale);
+    parilti.position.y = tepe / 2;
+    parilti.scale.setScalar(LAMBA_HALESI);
+    g.add(parilti);
   }
   return g;
 }
@@ -66,12 +71,17 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy }: Props) {
   const kutular = useMemo(() => {
     const kutuGeo = new BoxGeometry(1, 1, 1);
     const kutuMalz = new MeshStandardMaterial({ color: TAM_ENGEL_RENGI });
+    // Lamba kendi ışığını veriyor görünsün: rengi parlatılmış ayrı malzeme + hale.
+    const lamba = modeller.lamba.clone();
+    lamba.material = modeller.lamba.material.clone();
+    lamba.material.color.setScalar(ISIK.lambaParlakligi);
+    const hale = new SpriteMaterial({ map: haleDokusu(), color: ISIK.hale.renk, transparent: true, opacity: ISIK.hale.opaklik, depthWrite: false });
     return Array.from({ length: ENGEL.havuz }, () => {
       const g = new Group();
       g.visible = false;
       for (const tip of TIPLER)
         for (const ad of GORUNUSLER[tip]) {
-          const gorunus = ad === 'kutu' ? new Mesh(kutuGeo, kutuMalz) : gorunusKur(tip, modeller[ad]);
+          const gorunus = ad === 'kutu' ? new Mesh(kutuGeo, kutuMalz) : gorunusKur(tip, ad === 'lamba' ? lamba : modeller[ad], hale);
           gorunus.name = ad;
           g.add(gorunus);
         }

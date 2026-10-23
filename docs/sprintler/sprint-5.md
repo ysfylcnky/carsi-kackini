@@ -20,7 +20,7 @@
 - [x] Dükkân önü süsleri (çuval / halı).
 - [x] Hareketsiz engel kutuları → `cuval`, `hali`, `lamba` modelleri.
 - [x] Altın sikke (silindir).
-- [ ] Işık ve sis.
+- [x] Işık ve sis.
 - [ ] FPS ve üçgen ölçümü.
 - [ ] `docs/LISANSLAR.md` güncelle.
 

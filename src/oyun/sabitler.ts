@@ -95,8 +95,17 @@ export const KAMERA = {
   takipHizi: 6, // büyüdükçe kamera oyuncuya daha sıkı yapışır
 };
 
+// Gölge ve bloom yok. Dükkân, tavan, zemin ve eşya modellerinde ışık dokuya pişmiş (ışıksız malzeme);
+// bu iki ışık yalnızca kemerleri, altını, oyuncuyu ve kutuları aydınlatır.
+export const ISIK = {
+  ortam: { renk: '#FFE3BF', guc: 0.9 },
+  yon: { renk: '#FFC987', guc: 1.2 },
+  hale: { renk: '#FFB347', opaklik: 0.5 }, // lambaların çevresindeki parıltı (saydam düzlem / sprite)
+  lambaParlakligi: 1.35, // lamba modelinin rengi bu kadar parlatılır: kendi ışığını veriyor görünür
+};
+
 export const RENKLER = {
-  gokyuzu: '#3B2A20', // koyu ceviz, sisle aynı renk
+  sis: '#B9763F', // sıcak turuncu; arka plan da bu renk, koridorun ucu sise karışır
   cizgi: '#1F6FA8', // çini mavisi
   oyuncu: '#A8322D', // halı kırmızısı
   altin: '#E3B23C',

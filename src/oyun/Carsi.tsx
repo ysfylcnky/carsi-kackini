@@ -6,7 +6,6 @@ import {
   BoxGeometry,
   type BufferGeometry,
   CylinderGeometry,
-  DataTexture,
   DoubleSide,
   Group,
   LOD,
@@ -23,8 +22,8 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-import { type ModelAdi, useModeller } from './modeller';
-import { CARSI, PARCA_UZUNLUGU, ZEMIN_GENISLIGI } from './sabitler';
+import { haleDokusu, type ModelAdi, useModeller } from './modeller';
+import { CARSI, ISIK, PARCA_UZUNLUGU, ZEMIN_GENISLIGI } from './sabitler';
 
 const { dukkanGen, dukkanYuk, duvarX, kemerBasi } = CARSI;
 const TAS = '#E8D9B5'; // dokulardaki beyaz alan da bu renkle dolduruldu, birleşme yeri görünmez
@@ -58,6 +57,9 @@ const SUSLER: Partial<Record<number, { model: ModelAdi; olcek: number }>> = {
   2: { model: 'cuval', olcek: 1 },
 };
 const SUS_BOSLUK = 0.1; // duvarla süs arası (m)
+// Dokudaki duvar lambaları dükkân aralarındaki sütunlarda, 2,9 m yükseklikte; lambacı → kuyumcu
+// birleşmesinde lamba yok. Önlerine saydam hale düzlemi konur.
+const DUVAR_HALESI = { y: 2.9, boy: 1.1, duvardan: 0.05 };
 
 // Sol duvardaki kuyumcular yakında 3D model, uzakta 2D doku (three.js LOD).
 // Model ölçüleri model biriminde (m): +z ön yüz, y 0'dan başlar.
@@ -75,20 +77,6 @@ const ZEMIN_TEKRAR = { en: 4, boy: DUKKAN_SAYISI };
 // sol duvarda görselin sağı ileriye (-z), sağ duvarda geriye (+z) düşer.
 function duvarDuzlemi(gen: number, yuk: number, sol: boolean, y: number, z: number) {
   return new PlaneGeometry(gen, yuk).rotateY(sol ? Math.PI / 2 : -Math.PI / 2).translate(sol ? -duvarX : duvarX, y, z);
-}
-
-// Ortası dolu, kenara doğru sönen beyaz leke; hale düzleminin dokusu.
-function haleDokusu() {
-  const n = 32;
-  const veri = new Uint8Array(n * n * 4);
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++) {
-      const a = Math.max(0, 1 - Math.hypot(((x + 0.5) / n) * 2 - 1, ((y + 0.5) / n) * 2 - 1));
-      veri.set([255, 255, 255, a * a * 255], (y * n + x) * 4);
-    }
-  const doku = new DataTexture(veri, n, n);
-  doku.needsUpdate = true;
-  return doku;
 }
 
 // 3D kuyumcu: model sola dönük duvara oturur (ön yüz +x), dükkân yuvasına (2,3 × 4 m) sığacak kadar ölçeklenir.
@@ -175,6 +163,19 @@ export function useCarsiParcasi() {
         parca.add(model);
       }
     }
+
+    // Duvar lambalarının haleleri: dükkân i'nin ileri kenarındaki sütun, dükkân lambacı (3) değilse.
+    const haleGeolari: BufferGeometry[] = [];
+    for (let i = 0; i < DUKKAN_SAYISI; i++) {
+      const { y, boy, duvardan } = DUVAR_HALESI;
+      const kenarZ = PARCA_UZUNLUGU / 2 - (i + 1) * dukkanGen;
+      if (i % 4 !== 3) haleGeolari.push(duvarDuzlemi(boy, boy, true, y, kenarZ).translate(duvardan, 0, 0));
+      if ((i + 2) % 4 !== 3) haleGeolari.push(duvarDuzlemi(boy, boy, false, y, -kenarZ).translate(-duvardan, 0, 0));
+    }
+    ekle(
+      haleGeolari,
+      new MeshBasicMaterial({ map: haleDokusu(), color: ISIK.hale.renk, transparent: true, opacity: ISIK.hale.opaklik, depthWrite: false }),
+    );
 
     // Taş zemin.
     zeminDokusu.colorSpace = SRGBColorSpace;

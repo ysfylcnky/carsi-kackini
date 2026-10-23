@@ -1,6 +1,6 @@
 import { useLoader } from '@react-three/fiber/native';
 import { useMemo } from 'react';
-import { type BufferGeometry, Mesh, MeshBasicMaterial, type MeshStandardMaterial } from 'three';
+import { type BufferGeometry, DataTexture, Mesh, MeshBasicMaterial, type MeshStandardMaterial } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /* eslint-disable @typescript-eslint/no-require-imports -- Expo kuralı .glb'yi varlık saymıyor */
@@ -38,4 +38,18 @@ export function useModeller(): Record<ModelAdi, Model> {
       ) as Record<ModelAdi, Model>,
     [gltflar],
   );
+}
+
+// Ortası dolu, kenara doğru sönen beyaz leke; lamba halelerinin dokusu.
+export function haleDokusu() {
+  const n = 32;
+  const veri = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const a = Math.max(0, 1 - Math.hypot(((x + 0.5) / n) * 2 - 1, ((y + 0.5) / n) * 2 - 1));
+      veri.set([255, 255, 255, a * a * 255], (y * n + x) * 4);
+    }
+  const doku = new DataTexture(veri, n, n);
+  doku.needsUpdate = true;
+  return doku;
 }
