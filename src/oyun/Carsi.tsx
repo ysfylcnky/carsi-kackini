@@ -23,7 +23,7 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-import { CARSI, PARCA_UZUNLUGU } from './sabitler';
+import { CARSI, PARCA_UZUNLUGU, ZEMIN_GENISLIGI } from './sabitler';
 
 const { dukkanGen, dukkanYuk, duvarX, kemerBasi } = CARSI;
 const TAS = '#E8D9B5'; // dokulardaki beyaz alan da bu renkle dolduruldu, birleşme yeri görünmez
@@ -36,6 +36,7 @@ const DUKKAN_DOKULARI = [
   require('../../assets/textures/dukkanlar/dukkan_lambaci.jpg'),
 ];
 const TAVAN_DOKUSU = require('../../assets/textures/tavan_iznik.jpg');
+const ZEMIN_DOKUSU = require('../../assets/textures/zemin_tas.jpg');
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- Expo kuralı .glb'yi varlık saymıyor
 const KUYUMCU_MODELI = require('../../assets/models/dukkanlar/dukkan_kuyumcu.glb');
 const DUKKAN_SAYISI = PARCA_UZUNLUGU / dukkanGen; // bir parçada, her duvarda
@@ -56,7 +57,9 @@ const KUYUMCU_3D = {
   parilti: 0.3, // emissive gücü (doku kendi rengiyle hafif parlar)
   hale: { x: 0.05, y: 1.45, z: -0.3, gen: 1.8, yuk: 1.1, renk: '#FFB040', opaklik: 0.6 }, // vitrin içi
 };
-const TAVAN_TEKRAR = { cevre: 6, boy: PARCA_UZUNLUGU / dukkanGen }; // doku karosu ~2,2 × 2,3 m; boyda tam sayı: parçalar dikişsiz
+// Doku karosu tavanda ~2,2 × 2,3 m, zeminde ~2,1 × 2,3 m. Boydaki tekrar tam sayı: parçalar uç uca dikişsiz gelir.
+const TAVAN_TEKRAR = { cevre: 6, boy: DUKKAN_SAYISI };
+const ZEMIN_TEKRAR = { en: 4, boy: DUKKAN_SAYISI };
 
 // Duvara dik düzlem; sol duvar +x'e, sağ duvar -x'e bakar. Doku aynalanmaz:
 // sol duvarda görselin sağı ileriye (-z), sağ duvarda geriye (+z) düşer.
@@ -108,7 +111,7 @@ function kuyumcu3D(kaynak: Mesh) {
 // geometride birleştirilir: parça başına az çizim çağrısı.
 export function useCarsiParcasi() {
   const dokular = useLoader(TextureLoader, DUKKAN_DOKULARI);
-  const [tavanDokusu] = useLoader(TextureLoader, [TAVAN_DOKUSU]);
+  const [tavanDokusu, zeminDokusu] = useLoader(TextureLoader, [TAVAN_DOKUSU, ZEMIN_DOKUSU]);
   const [kuyumcuGltf] = useLoader(GLTFLoader, [KUYUMCU_MODELI]);
 
   return useMemo(() => {
@@ -146,6 +149,12 @@ export function useCarsiParcasi() {
       new MeshBasicMaterial({ color: TAS }),
     );
 
+    // Taş zemin.
+    zeminDokusu.colorSpace = SRGBColorSpace;
+    zeminDokusu.wrapS = zeminDokusu.wrapT = RepeatWrapping;
+    zeminDokusu.repeat.set(ZEMIN_TEKRAR.en, ZEMIN_TEKRAR.boy);
+    ekle([new PlaneGeometry(ZEMIN_GENISLIGI, PARCA_UZUNLUGU).rotateX(-Math.PI / 2)], new MeshBasicMaterial({ map: zeminDokusu }));
+
     // Tavan: duvarların üstünden başlayan yarım silindir (tonoz), içi görünür.
     // CylinderGeometry y ekseninde; x'te 90° çevrilince boyu z'ye yatar, açı aralığı üst yarı.
     tavanDokusu.colorSpace = SRGBColorSpace;
@@ -174,5 +183,5 @@ export function useCarsiParcasi() {
     KEMER.renkler.forEach((renk, i) => ekle(kemerGeolari[i], new MeshLambertMaterial({ color: renk })));
 
     return parca;
-  }, [dokular, tavanDokusu, kuyumcuGltf]);
+  }, [dokular, tavanDokusu, zeminDokusu, kuyumcuGltf]);
 }

@@ -16,7 +16,7 @@
 - [x] Doku hazırlama scripti (`scripts/` altında, aşağıdaki tablo).
 - [x] Yan duvarlar: dükkân dokuları + üstte taş rengi duvar.
 - [x] Koridor kemerleri + kavisli İznik tavan.
-- [ ] Taş zemin.
+- [x] Taş zemin.
 - [ ] Dükkân önü süsleri (çuval / halı).
 - [ ] Hareketsiz engel kutuları → `cuval`, `hali`, `lamba` modelleri.
 - [ ] Altın sikke (silindir).

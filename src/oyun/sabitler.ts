@@ -93,7 +93,6 @@ export const KAMERA = {
 
 export const RENKLER = {
   gokyuzu: '#3B2A20', // koyu ceviz, sisle aynı renk
-  zemin: '#E8D9B5', // kemer taşı
   cizgi: '#1F6FA8', // çini mavisi
   oyuncu: '#A8322D', // halı kırmızısı
   altin: '#E3B23C',
