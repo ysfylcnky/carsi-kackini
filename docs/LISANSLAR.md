@@ -20,3 +20,4 @@ Projeye giren her dış varlık (model, doku, ses, müzik, font) buraya yazılı
 | assets/models/guclendirmeler/ucan_hali.glb | 3D model | Meshy Pro ile üretildi (Ekim 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
 | assets/models/guclendirmeler/lokum.glb | 3D model | Meshy Pro ile üretildi (Ekim 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
 | assets/models/guclendirmeler/nazar.glb | 3D model | Meshy Pro ile üretildi (Ekim 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
+| assets/models/guclendirmeler/kanat.glb | 3D model | Meshy Pro ile üretildi (Ekim 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
