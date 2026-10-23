@@ -1,4 +1,4 @@
-import { Canvas } from '@react-three/fiber/native';
+import { Canvas, useFrame } from '@react-three/fiber/native';
 import { type RefObject, Suspense, useRef } from 'react';
 import type { Mesh } from 'three';
 
@@ -8,6 +8,26 @@ import { Kovalayan } from './Kovalayan';
 import { type Girdi, Oyuncu } from './Oyuncu';
 import { ISIK, KAMERA, RENKLER, SIS } from './sabitler';
 import { type Kosu, Yol } from './Yol';
+
+// Geçici performans ölçümü (Sprint 5): yarım saniyede bir yazılır, HUD geliştirme modunda gösterir.
+// gl.info kare başında sıfırlanır; useFrame çizimden önce çalıştığı için önceki karenin sayıları okunur.
+export const olcum = { fps: 0, ucgen: 0, cizim: 0 };
+
+function Olcum() {
+  const sayac = useRef({ kare: 0, sure: 0 });
+  useFrame(({ gl }, delta) => {
+    const s = sayac.current;
+    s.kare++;
+    s.sure += delta;
+    if (s.sure < 0.5) return;
+    olcum.fps = Math.round(s.kare / s.sure);
+    olcum.ucgen = gl.info.render.triangles;
+    olcum.cizim = gl.info.render.calls;
+    s.kare = 0;
+    s.sure = 0;
+  });
+  return null;
+}
 
 type Props = { girdi: RefObject<Girdi>; kosu: RefObject<Kosu>; tur: number };
 
@@ -22,6 +42,7 @@ export function Sahne({ girdi, kosu, tur }: Props) {
       <fog attach="fog" args={[RENKLER.sis, SIS.yakin, SIS.uzak]} />
       <ambientLight color={ISIK.ortam.renk} intensity={ISIK.ortam.guc} />
       <directionalLight position={[3, 8, 5]} color={ISIK.yon.renk} intensity={ISIK.yon.guc} />
+      {__DEV__ && <Olcum />}
 
       {/* tur değişince oyun nesneleri sıfırdan kurulur (tekrar oyna); Canvas ve GL bağlamı kalır */}
       {/* Dokular / modeller yüklenene kadar oyun nesneleri (ve koşu) bekler. */}
