@@ -4,7 +4,7 @@ export const SERIT_GENISLIGI = 2;
 export const SERITLER = [-SERIT_GENISLIGI, 0, SERIT_GENISLIGI]; // sol, orta, sağ şeridin x konumu
 export const ORTA_SERIT = 1;
 export const SERIT_GECIS_HIZI = 15; // büyüdükçe şerit değişimi hızlanır
-export const KAYDIRMA_ESIGI = 40; // pt; bundan kısa dokunuşlar şerit değiştirmez
+export const KAYDIRMA_ESIGI = 20; // pt; parmak bu kadar kayınca hareket hemen tetiklenir (kalkması beklenmez). Küçüldükçe hassaslaşır
 
 // Zıplama yükseklik ve süreden türetilir: tepe noktası h = g·T²/8, kalkış hızı v₀ = g·T/2.
 const ZIPLAMA_YUKSEKLIGI = 2; // m
