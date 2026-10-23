@@ -23,6 +23,7 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
+import { type ModelAdi, useModeller } from './modeller';
 import { CARSI, PARCA_UZUNLUGU, ZEMIN_GENISLIGI } from './sabitler';
 
 const { dukkanGen, dukkanYuk, duvarX, kemerBasi } = CARSI;
@@ -49,6 +50,15 @@ const KEMER = {
   derinlik: 0.5, // z'de (m)
   renkler: ['#2B2622', '#EDE1C4'],
 };
+// Dükkân önü süsleri, dükkân sırasına göre (1 = halıcı, 2 = baharatçı): her duvarda her 2 dükkânda 1.
+// Uzun kenar duvar boyunca, duvara yakın; en derini (çuval, 0,92 m) bile dış şeridin engel
+// kenarına (x = 2,8) varmaz.
+const SUSLER: Partial<Record<number, { model: ModelAdi; olcek: number }>> = {
+  1: { model: 'hali', olcek: 1.6 },
+  2: { model: 'cuval', olcek: 1 },
+};
+const SUS_BOSLUK = 0.1; // duvarla süs arası (m)
+
 // Sol duvardaki kuyumcular yakında 3D model, uzakta 2D doku (three.js LOD).
 // Model ölçüleri model biriminde (m): +z ön yüz, y 0'dan başlar.
 const KUYUMCU_3D = {
@@ -64,9 +74,7 @@ const ZEMIN_TEKRAR = { en: 4, boy: DUKKAN_SAYISI };
 // Duvara dik düzlem; sol duvar +x'e, sağ duvar -x'e bakar. Doku aynalanmaz:
 // sol duvarda görselin sağı ileriye (-z), sağ duvarda geriye (+z) düşer.
 function duvarDuzlemi(gen: number, yuk: number, sol: boolean, y: number, z: number) {
-  return new PlaneGeometry(gen, yuk)
-    .rotateY(sol ? Math.PI / 2 : -Math.PI / 2)
-    .translate(sol ? -duvarX : duvarX, y, z);
+  return new PlaneGeometry(gen, yuk).rotateY(sol ? Math.PI / 2 : -Math.PI / 2).translate(sol ? -duvarX : duvarX, y, z);
 }
 
 // Ortası dolu, kenara doğru sönen beyaz leke; hale düzleminin dokusu.
@@ -113,6 +121,7 @@ export function useCarsiParcasi() {
   const dokular = useLoader(TextureLoader, DUKKAN_DOKULARI);
   const [tavanDokusu, zeminDokusu] = useLoader(TextureLoader, [TAVAN_DOKUSU, ZEMIN_DOKUSU]);
   const [kuyumcuGltf] = useLoader(GLTFLoader, [KUYUMCU_MODELI]);
+  const modeller = useModeller();
 
   return useMemo(() => {
     const parca = new Group();
@@ -149,6 +158,24 @@ export function useCarsiParcasi() {
       new MeshBasicMaterial({ color: TAS }),
     );
 
+    // Dükkân önü süsleri: sol duvarda modelin ön yüzü (+z) +x'e, sağda -x'e döner.
+    for (let i = 0; i < DUKKAN_SAYISI; i++) {
+      const solZ = PARCA_UZUNLUGU / 2 - (i + 0.5) * dukkanGen;
+      for (const [sol, dukkan, z] of [
+        [true, i % 4, solZ],
+        [false, (i + 2) % 4, -solZ],
+      ] as const) {
+        const sus = SUSLER[dukkan];
+        if (!sus) continue;
+        const model = modeller[sus.model].clone();
+        const derinlik = model.geometry.boundingBox!.max.z * 2 * sus.olcek;
+        model.scale.setScalar(sus.olcek);
+        model.rotation.y = sol ? Math.PI / 2 : -Math.PI / 2;
+        model.position.set((sol ? -1 : 1) * (duvarX - SUS_BOSLUK - derinlik / 2), 0, z);
+        parca.add(model);
+      }
+    }
+
     // Taş zemin.
     zeminDokusu.colorSpace = SRGBColorSpace;
     zeminDokusu.wrapS = zeminDokusu.wrapT = RepeatWrapping;
@@ -174,14 +201,12 @@ export function useCarsiParcasi() {
       for (let b = 0; b < KEMER.blok; b++) {
         const aci = (Math.PI * (b + 0.5)) / KEMER.blok; // sağ duvardan (0) sola (π)
         kemerGeolari[b % 2].push(
-          new BoxGeometry(blokGen, KEMER.kalinlik, KEMER.derinlik)
-            .rotateZ(aci - Math.PI / 2)
-            .translate(r * Math.cos(aci), kemerBasi + r * Math.sin(aci), z),
+          new BoxGeometry(blokGen, KEMER.kalinlik, KEMER.derinlik).rotateZ(aci - Math.PI / 2).translate(r * Math.cos(aci), kemerBasi + r * Math.sin(aci), z),
         );
       }
     }
     KEMER.renkler.forEach((renk, i) => ekle(kemerGeolari[i], new MeshLambertMaterial({ color: renk })));
 
     return parca;
-  }, [dokular, tavanDokusu, zeminDokusu, kuyumcuGltf]);
+  }, [dokular, tavanDokusu, zeminDokusu, kuyumcuGltf, modeller]);
 }

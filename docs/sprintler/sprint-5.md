@@ -17,7 +17,7 @@
 - [x] Yan duvarlar: dükkân dokuları + üstte taş rengi duvar.
 - [x] Koridor kemerleri + kavisli İznik tavan.
 - [x] Taş zemin.
-- [ ] Dükkân önü süsleri (çuval / halı).
+- [x] Dükkân önü süsleri (çuval / halı).
 - [ ] Hareketsiz engel kutuları → `cuval`, `hali`, `lamba` modelleri.
 - [ ] Altın sikke (silindir).
 - [ ] Işık ve sis.
