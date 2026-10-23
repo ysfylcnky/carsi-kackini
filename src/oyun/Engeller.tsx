@@ -1,17 +1,22 @@
 import { useFrame } from '@react-three/fiber/native';
 import { type RefObject, useMemo, useRef } from 'react';
-import { BoxGeometry, type Mesh, MeshStandardMaterial } from 'three';
+import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 
 import { useOyun } from '@/store/oyun';
 
 import type { AltinKoy } from './Altinlar';
 import { carpisiyor, yandanMi } from './carpisma';
+import { type ModelAdi, useModeller } from './modeller';
 import type { Girdi } from './Oyuncu';
-import { ALTIN, ENGEL, ENGEL_TIPLERI, type EngelTipi, HAVUZA_DONUS, KOVALAYAN, MAKS_DELTA, SERITLER, zorlukla } from './sabitler';
+import { ALTIN, ENGEL, ENGEL_TIPLERI, type EngelTipi, HAVUZA_DONUS, KOVALAYAN, MAKS_DELTA, SERITLER, TAM_ENGEL_RENGI, zorlukla } from './sabitler';
 import type { Kosu } from './Yol';
 
 const TIPLER = Object.keys(ENGEL_TIPLERI) as EngelTipi[];
 const rastgele = (n: number) => Math.floor(Math.random() * n);
+
+// Her tipin olası görünüşleri; engel konunca biri rastgele seçilir. kutu: modeli Sprint 6'da gelecek.
+const GORUNUSLER: Record<EngelTipi, (ModelAdi | 'kutu')[]> = { alcak: ['cuval', 'hali'], lamba: ['lamba'], tam: ['kutu'] };
+const ZINCIR = { ust: 8, yaricap: 0.03, renk: '#3A2A1E' }; // lamba zinciri tavana (m)
 
 // Bir satır: her şerit için engel tipi ya da boş (null). 1–3 engel konur (hız
 // arttıkça çoğu), ama en az bir şerit geçilebilir kalır: üçü birden tam boy olamaz.
@@ -26,26 +31,61 @@ export function satirUret(hiz: number): (EngelTipi | null)[] {
   return satir;
 }
 
-// Nesne havuzu: sabit sayıda kutu. Boştaki kutu gizli bekler; yeni satır gelince
-// tipine göre boyanıp yolun ucuna konur, oyuncuyu geçince yine gizlenir.
+// Görünüş grubu engel grubunun içinde durur; engel grubu çarpışma kutusu boyunda ölçeklenir.
+// Bu grup o ölçeği geri alır: içinde birim yine metre, köken kutunun tabanının ortası.
+// Model oranı bozulmadan kutuya sığar ve tabana oturur.
+function gorunusKur(tip: EngelTipi, model: Mesh) {
+  const o = ENGEL_TIPLERI[tip];
+  const g = new Group();
+  g.scale.set(1 / o.gen, 1 / o.yuk, 1 / o.der);
+  g.position.y = -0.5;
+  const { min, max } = model.geometry.boundingBox!;
+  const olcek = Math.min(o.gen / (max.x - min.x), o.yuk / (max.y - min.y), o.der / (max.z - min.z));
+  const m = model.clone();
+  m.scale.setScalar(olcek);
+  g.add(m);
+  if (tip === 'lamba') {
+    const tepe = olcek * (max.y - min.y);
+    const boy = ZINCIR.ust - o.alt - tepe;
+    const zincir = new Mesh(new CylinderGeometry(ZINCIR.yaricap, ZINCIR.yaricap, boy, 4), new MeshBasicMaterial({ color: ZINCIR.renk }));
+    zincir.position.y = tepe + boy / 2;
+    g.add(zincir);
+  }
+  return g;
+}
+
+// Nesne havuzu: sabit sayıda engel grubu. Her grupta her görünüş hazır bekler, konunca biri açılır.
+// Boştaki grup gizli bekler; yeni satır gelince yolun ucuna konur, oyuncuyu geçince yine gizlenir.
 type Props = { kosu: RefObject<Kosu>; girdi: RefObject<Girdi>; oyuncu: RefObject<Mesh>; altinKoy: RefObject<AltinKoy> };
 
 export function Engeller({ kosu, girdi, oyuncu, altinKoy }: Props) {
-  const kutular = useRef<Mesh[]>([]);
   // Sonraki satıra kalan mesafe (m). Eksi başlar: ilk satır ilkSatir'da, sonrakiler
   // ilk karelerde normal aralıkla arkasına dizilir (ilk engel için beklenmez).
   const sonrakiSatir = useRef(ENGEL.ilkSatir - ENGEL.cikisUzakligi);
-  const geo = useMemo(() => new BoxGeometry(1, 1, 1), []);
-  const malzemeler = useMemo(
-    () => Object.fromEntries(TIPLER.map((t) => [t, new MeshStandardMaterial({ color: ENGEL_TIPLERI[t].renk })])) as Record<EngelTipi, MeshStandardMaterial>,
-    [],
-  );
+  const modeller = useModeller();
+  const kutular = useMemo(() => {
+    const kutuGeo = new BoxGeometry(1, 1, 1);
+    const kutuMalz = new MeshStandardMaterial({ color: TAM_ENGEL_RENGI });
+    return Array.from({ length: ENGEL.havuz }, () => {
+      const g = new Group();
+      g.visible = false;
+      for (const tip of TIPLER)
+        for (const ad of GORUNUSLER[tip]) {
+          const gorunus = ad === 'kutu' ? new Mesh(kutuGeo, kutuMalz) : gorunusKur(tip, modeller[ad]);
+          gorunus.name = ad;
+          g.add(gorunus);
+        }
+      return g;
+    });
+  }, [modeller]);
 
   function engelKoy(tip: EngelTipi, serit: number, z: number) {
-    const kutu = kutular.current.find((k) => !k.visible);
+    const kutu = kutular.find((k) => !k.visible);
     if (!kutu) return; // havuz doluysa engel atlanır
     const o = ENGEL_TIPLERI[tip];
-    kutu.material = malzemeler[tip];
+    const secenekler = GORUNUSLER[tip];
+    const gorunus = secenekler[rastgele(secenekler.length)];
+    for (const c of kutu.children) c.visible = c.name === gorunus;
     kutu.scale.set(o.gen, o.yuk, o.der);
     kutu.position.set(SERITLER[serit], o.alt + o.yuk / 2, z);
     kutu.userData.surtuldu = false;
@@ -65,7 +105,7 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy }: Props) {
 
   // Sürtünme: halıcı peşine düşer, oyuncu yavaşlar; şerit değiştirirken çarptıysa
   // geldiği şeride geri seker. Engel işaretlenir, ikinci kez sayılmaz.
-  function surtun(kutu: Mesh) {
+  function surtun(kutu: Group) {
     kutu.userData.surtuldu = true;
     const k = kosu.current;
     const g = girdi.current;
@@ -80,7 +120,7 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy }: Props) {
     if (useOyun.getState().durum !== 'oynuyor') return;
     const adim = kosu.current.hiz * Math.min(delta, MAKS_DELTA);
 
-    for (const kutu of kutular.current) {
+    for (const kutu of kutular) {
       if (!kutu.visible) continue;
       kutu.position.z += adim;
       const oncekiZ = kutu.position.z - adim;
@@ -107,15 +147,5 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy }: Props) {
     }
   });
 
-  return Array.from({ length: ENGEL.havuz }, (_, i) => (
-    <mesh
-      key={i}
-      ref={(m) => {
-        if (m) kutular.current[i] = m;
-      }}
-      geometry={geo}
-      material={malzemeler.alcak}
-      visible={false}
-    />
-  ));
+  return kutular.map((g, i) => <primitive key={i} object={g} />);
 }

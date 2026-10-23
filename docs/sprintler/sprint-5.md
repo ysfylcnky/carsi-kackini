@@ -18,7 +18,7 @@
 - [x] Koridor kemerleri + kavisli İznik tavan.
 - [x] Taş zemin.
 - [x] Dükkân önü süsleri (çuval / halı).
-- [ ] Hareketsiz engel kutuları → `cuval`, `hali`, `lamba` modelleri.
+- [x] Hareketsiz engel kutuları → `cuval`, `hali`, `lamba` modelleri.
 - [ ] Altın sikke (silindir).
 - [ ] Işık ve sis.
 - [ ] FPS ve üçgen ölçümü.

@@ -35,12 +35,14 @@ export const PARCA_SAYISI = 7; // havuzdaki parça sayısı; toplam boy sisin ö
 export const SIS = { yakin: 20, uzak: 70 }; // m; sis yakında başlar, uzakta her şeyi gizler
 export const HAVUZA_DONUS = 5; // m; oyuncunun bu kadar arkasına geçen engel / altın havuza döner
 
-// Engel boyutları (m); alt: kutunun yerden yüksekliği. Şimdilik renkli kutular.
+// Engellerin çarpışma kutusu (m); alt: kutunun yerden yüksekliği. Model kutuya oranı bozulmadan sığar
+// ve tabanına oturur (Engeller.tsx). Tam boy engel Sprint 6'ya kadar renkli kutu.
 export const ENGEL_TIPLERI = {
-  alcak: { gen: 1.6, yuk: 0.6, der: 1, alt: 0, renk: '#8B5A2B' }, // halı rulosu / baharat çuvalı → zıpla
-  lamba: { gen: 1.6, yuk: 1.7, der: 0.6, alt: 0.8, renk: '#F28C28' }, // sarkan lamba → eğil
-  tam: { gen: 1.6, yuk: 2.5, der: 1, alt: 0, renk: '#5A3A7A' }, // çaycı / hamal / turist → şerit değiştir
+  alcak: { gen: 1.6, yuk: 0.8, der: 1, alt: 0 }, // halı rulosu / baharat çuvalı → zıpla
+  lamba: { gen: 1.6, yuk: 1.7, der: 0.6, alt: 0.8 }, // sarkan lamba → eğil; zincir tavana çıkar
+  tam: { gen: 1.6, yuk: 2.5, der: 1, alt: 0 }, // çaycı / hamal / turist → şerit değiştir
 };
+export const TAM_ENGEL_RENGI = '#5A3A7A';
 export type EngelTipi = keyof typeof ENGEL_TIPLERI;
 
 export const ENGEL = {
