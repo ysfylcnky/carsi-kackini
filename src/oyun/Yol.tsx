@@ -4,9 +4,10 @@ import { BoxGeometry, type Group, MeshStandardMaterial, PlaneGeometry } from 'th
 
 import { useOyun } from '@/store/oyun';
 
+import { useCarsiParcasi } from './Carsi';
 import { KOSU, MAKS_DELTA, PARCA_SAYISI, PARCA_UZUNLUGU, RENKLER, SERIT_GENISLIGI, ZEMIN_GENISLIGI } from './sabitler';
 
-const CIZGI_ARALIGI = 4; // iki kesik çizgi arası (m); PARCA_UZUNLUGU'nu tam bölmeli
+const CIZGI_ARALIGI = 4.6; // iki kesik çizgi arası (m); PARCA_UZUNLUGU'nu tam bölmeli
 const CIZGI_X = [-SERIT_GENISLIGI / 2, SERIT_GENISLIGI / 2];
 // Parça içindeki çizgilerin z'leri: parçalar uç uca gelince aralık bozulmaz.
 const CIZGI_Z = Array.from({ length: PARCA_UZUNLUGU / CIZGI_ARALIGI }, (_, i) => PARCA_UZUNLUGU / 2 - CIZGI_ARALIGI / 2 - i * CIZGI_ARALIGI);
@@ -25,6 +26,8 @@ export function Yol({ kosu }: { kosu: RefObject<Kosu> }) {
   const zeminMalz = useMemo(() => new MeshStandardMaterial({ color: RENKLER.zemin }), []);
   const cizgiGeo = useMemo(() => new BoxGeometry(0.12, 0.02, 1.5), []);
   const cizgiMalz = useMemo(() => new MeshStandardMaterial({ color: RENKLER.cizgi }), []);
+  const carsi = useCarsiParcasi();
+  const carsiKopyalari = useMemo(() => Array.from({ length: PARCA_SAYISI }, () => carsi.clone()), [carsi]);
 
   useFrame((_, delta) => {
     if (useOyun.getState().durum !== 'oynuyor') return; // duraklatınca yol durur
@@ -47,6 +50,7 @@ export function Yol({ kosu }: { kosu: RefObject<Kosu> }) {
       }}
       position={[0, 0, ARKA_SINIR - PARCA_UZUNLUGU / 2 - i * PARCA_UZUNLUGU]}
     >
+      <primitive object={carsiKopyalari[i]} />
       <mesh geometry={zeminGeo} material={zeminMalz} rotation={[-Math.PI / 2, 0, 0]} />
       {CIZGI_X.map((x) => CIZGI_Z.map((z) => <mesh key={`${x}${z}`} geometry={cizgiGeo} material={cizgiMalz} position={[x, 0.01, z]} />))}
     </group>

@@ -1,5 +1,5 @@
 import { Canvas } from '@react-three/fiber/native';
-import { type RefObject, useRef } from 'react';
+import { type RefObject, Suspense, useRef } from 'react';
 import type { Mesh } from 'three';
 
 import { type AltinKoy, Altinlar } from './Altinlar';
@@ -23,13 +23,16 @@ export function Sahne({ girdi, kosu, tur }: Props) {
       <directionalLight position={[3, 8, 5]} intensity={1.5} />
 
       {/* tur değişince oyun nesneleri sıfırdan kurulur (tekrar oyna); Canvas ve GL bağlamı kalır */}
-      <group key={tur}>
-        <Yol kosu={kosu} />
-        <Altinlar kosu={kosu} oyuncu={oyuncu} koy={altinKoy} />
-        <Engeller kosu={kosu} girdi={girdi} oyuncu={oyuncu} altinKoy={altinKoy} />
-        <Oyuncu girdi={girdi} kosu={kosu} kup={oyuncu} />
-        <Kovalayan kosu={kosu} oyuncu={oyuncu} />
-      </group>
+      {/* Dokular / modeller yüklenene kadar oyun nesneleri (ve koşu) bekler. */}
+      <Suspense fallback={null}>
+        <group key={tur}>
+          <Yol kosu={kosu} />
+          <Altinlar kosu={kosu} oyuncu={oyuncu} koy={altinKoy} />
+          <Engeller kosu={kosu} girdi={girdi} oyuncu={oyuncu} altinKoy={altinKoy} />
+          <Oyuncu girdi={girdi} kosu={kosu} kup={oyuncu} />
+          <Kovalayan kosu={kosu} oyuncu={oyuncu} />
+        </group>
+      </Suspense>
     </Canvas>
   );
 }

@@ -22,9 +22,16 @@ export const KOSU = {
 };
 export const MAKS_DELTA = 0.1; // sn; takılma/duraklatma sonrası tek karede sıçramayı önler
 
-export const ZEMIN_GENISLIGI = SERIT_GENISLIGI * 3 + 1;
-export const PARCA_UZUNLUGU = 16; // tek yol parçası (m)
-export const PARCA_SAYISI = 8; // havuzdaki parça sayısı; toplam boy sisin ötesine uzanmalı
+// Kapalıçarşı koridoru (m). Dükkân dokusu 2,3 × 4 m; desen 4 dükkânda bir tekrar eder.
+export const CARSI = {
+  dukkanGen: 2.3,
+  dukkanYuk: 4,
+  duvarX: 4.2, // duvarların x'i; dış şeritle duvar arasında dükkân önü süslerine yer kalır
+  kemerBasi: 5, // tavan kemerinin başladığı yükseklik; dükkân üstünden buraya kadar taş duvar
+};
+export const ZEMIN_GENISLIGI = CARSI.duvarX * 2;
+export const PARCA_UZUNLUGU = CARSI.dukkanGen * 8; // tek yol parçası: duvar deseni (4 dükkân) iki kez tam oturur
+export const PARCA_SAYISI = 7; // havuzdaki parça sayısı; toplam boy sisin ötesine uzanmalı
 export const SIS = { yakin: 20, uzak: 70 }; // m; sis yakında başlar, uzakta her şeyi gizler
 export const HAVUZA_DONUS = 5; // m; oyuncunun bu kadar arkasına geçen engel / altın havuza döner
 
