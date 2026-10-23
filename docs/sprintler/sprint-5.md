@@ -22,7 +22,7 @@
 - [x] Altın sikke (silindir).
 - [x] Işık ve sis.
 - [ ] FPS ve üçgen ölçümü.
-- [ ] `docs/LISANSLAR.md` güncelle.
+- [x] `docs/LISANSLAR.md` güncelle (doku kaynakları ❓, kullanıcı dolduracak).
 
 ## Doku hazırlama
 
