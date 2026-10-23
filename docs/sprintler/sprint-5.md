@@ -13,7 +13,7 @@
 
 ## Görevler
 
-- [ ] Doku hazırlama scripti (`scripts/` altında, aşağıdaki tablo).
+- [x] Doku hazırlama scripti (`scripts/` altında, aşağıdaki tablo).
 - [ ] Yan duvarlar: dükkân dokuları + üstte taş rengi duvar.
 - [ ] Koridor kemerleri + kavisli İznik tavan.
 - [ ] Taş zemin.
