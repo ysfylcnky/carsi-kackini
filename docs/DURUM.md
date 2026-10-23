@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | Son tamamlanan sprint | 4 — Altın, skor, rekor, kovalayan mantığı |
-| Aktif sprint | — |
+| Aktif sprint | Sprint 5 (başlangıç: 2026-10-23) |
 | Sıradaki | Sprint 5 — Kapalıçarşı sahnesi (görsel kimlik) |
 | Son güncelleme | 2026-10-21 |
 
