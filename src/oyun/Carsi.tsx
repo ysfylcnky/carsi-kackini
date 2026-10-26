@@ -37,8 +37,14 @@ const DUKKAN_DOKULARI = [
 ];
 const TAVAN_DOKUSU = require('../../assets/textures/tavan_iznik.jpg');
 const ZEMIN_DOKUSU = require('../../assets/textures/zemin_tas.jpg');
-// eslint-disable-next-line @typescript-eslint/no-require-imports -- Expo kuralı .glb'yi varlık saymıyor
-const KUYUMCU_MODELI = require('../../assets/models/dukkanlar/dukkan_kuyumcu.glb');
+/* eslint-disable @typescript-eslint/no-require-imports -- Expo kuralı .glb'yi varlık saymıyor */
+const DUKKAN_MODELLERI = [
+  require('../../assets/models/dukkanlar/dukkan_kuyumcu.glb'),
+  require('../../assets/models/dukkanlar/dukkan_halici.glb'),
+  require('../../assets/models/dukkanlar/dukkan_baharatci.glb'),
+  require('../../assets/models/dukkanlar/dukkan_lambaci.glb'),
+];
+/* eslint-enable @typescript-eslint/no-require-imports */
 const DUKKAN_SAYISI = PARCA_UZUNLUGU / dukkanGen; // bir parçada, her duvarda
 
 // Koridor kemeri: tavanın altında siyah-beyaz taş bloklardan yarım çember.
@@ -50,25 +56,30 @@ const KEMER = {
   renkler: ['#2B2622', '#EDE1C4'],
 };
 // Dükkân önü süsleri, dükkân sırasına göre (1 = halıcı, 2 = baharatçı): her duvarda her 2 dükkânda 1.
-// Uzun kenar duvar boyunca, duvara yakın; en derini (çuval, 0,92 m) bile dış şeridin engel
-// kenarına (x = 2,8) varmaz.
+// Uzun kenar duvar boyunca, 3D dükkânın yerdeki tezgâhının hemen önünde; en derini (çuval, 0,92 m)
+// bile dış şeridin engel kenarına (x = 2,8) varmaz.
 const SUSLER: Partial<Record<number, { model: ModelAdi; olcek: number }>> = {
   1: { model: 'hali', olcek: 1.6 },
   2: { model: 'cuval', olcek: 1 },
 };
-const SUS_BOSLUK = 0.1; // duvarla süs arası (m)
 // Dokudaki duvar lambaları dükkân aralarındaki sütunlarda, 2,9 m yükseklikte; lambacı → kuyumcu
 // birleşmesinde lamba yok. Önlerine saydam hale düzlemi konur.
 const DUVAR_HALESI = { y: 2.9, boy: 1.1, duvardan: 0.05 };
 
-// Sol duvardaki kuyumcular yakında 3D model, uzakta 2D doku (three.js LOD).
-// Model ölçüleri model biriminde (m): +z ön yüz, y 0'dan başlar.
-const KUYUMCU_3D = {
-  mesafe: 30, // m; kameraya bundan yakın olan kuyumcu 3D görünür
-  cepheZ: 0.27, // sütunların ön yüzü; duvar düzlemine oturur, tente ve tezgâh koridora taşar
-  parilti: 0.3, // emissive gücü (doku kendi rengiyle hafif parlar)
-  hale: { x: 0.05, y: 1.45, z: -0.3, gen: 1.8, yuk: 1.1, renk: '#FFB040', opaklik: 0.6 }, // vitrin içi
-};
+// Dükkânlar yakında 3D model, uzakta 2D doku (three.js LOD). Sıra DUKKAN_DOKULARI ile aynı.
+// Model ölçüleri model biriminde (m): dört modelin de ön yüzü +z, y 0'dan başlar.
+//   cepheZ: sütunların ön yüzü; duvar düzlemine oturur, tente ve tezgâh koridora taşar.
+//   yerTasma: yerdeki tezgâhın koridora taşması (m, ölçekli); dükkân önü süsü bunun önüne konur.
+//   parilti: emissive gücü (doku kendi rengiyle hafif parlar). hale: vitrin içi.
+// Lambacı en parlak dükkân: parıltısı ve halesi daha güçlü.
+const LOD_MESAFESI = 30; // m; kameraya bundan yakın olan dükkân 3D görünür
+const HALE_RENGI = '#FFB040';
+const DUKKAN_3D = [
+  { cepheZ: 0.27, yerTasma: 0.24, parilti: 0.3, hale: { x: 0.05, y: 1.45, z: -0.3, gen: 1.8, yuk: 1.1, opaklik: 0.6 } },
+  { cepheZ: 0.38, yerTasma: 0.43, parilti: 0.3, hale: { x: 0, y: 1.6, z: 0.15, gen: 1.8, yuk: 1.3, opaklik: 0.6 } },
+  { cepheZ: 0.72, yerTasma: 0.49, parilti: 0.3, hale: { x: 0, y: 1.7, z: -0.2, gen: 1.8, yuk: 1.2, opaklik: 0.6 } },
+  { cepheZ: 0.87, yerTasma: 0.41, parilti: 0.55, hale: { x: 0, y: 1.8, z: -0.6, gen: 2.4, yuk: 2.2, opaklik: 1 } },
+];
 // Doku karosu tavanda ~2,2 × 2,3 m, zeminde ~2,1 × 2,3 m. Boydaki tekrar tam sayı: parçalar uç uca dikişsiz gelir.
 const TAVAN_TEKRAR = { cevre: 6, boy: DUKKAN_SAYISI };
 const ZEMIN_TEKRAR = { en: 4, boy: DUKKAN_SAYISI };
@@ -79,23 +90,24 @@ function duvarDuzlemi(gen: number, yuk: number, sol: boolean, y: number, z: numb
   return new PlaneGeometry(gen, yuk).rotateY(sol ? Math.PI / 2 : -Math.PI / 2).translate(sol ? -duvarX : duvarX, y, z);
 }
 
-// 3D kuyumcu: model sola dönük duvara oturur (ön yüz +x), dükkân yuvasına (2,3 × 4 m) sığacak kadar ölçeklenir.
+// 3D dükkân: model sol duvara oturur (ön yüz +x), dükkân yuvasına (2,3 × 4 m) sığacak kadar ölçeklenir:
+// genişliği farklı modeller de yan yana boşluksuz, çakışmasız dizilir. Sağ duvarda LOD 180° döner.
 // Vitrinde toplamalı (additive) yarı saydam hale: gerçek ışık yok, sadece renk eklenir.
-function kuyumcu3D(kaynak: Mesh) {
+function dukkan3D(kaynak: Mesh, ayar: (typeof DUKKAN_3D)[number]) {
   const doku = (kaynak.material as MeshStandardMaterial).map;
-  const malz = new MeshLambertMaterial({ map: doku, emissive: '#FFFFFF', emissiveMap: doku, emissiveIntensity: KUYUMCU_3D.parilti, side: DoubleSide });
+  const malz = new MeshLambertMaterial({ map: doku, emissive: '#FFFFFF', emissiveMap: doku, emissiveIntensity: ayar.parilti, side: DoubleSide });
   const model = new Mesh(kaynak.geometry, malz);
   kaynak.geometry.computeBoundingBox();
   const { min, max } = kaynak.geometry.boundingBox!;
   const yatay = dukkanGen / (max.x - min.x);
   model.scale.set(yatay, dukkanYuk / (max.y - min.y), yatay);
   model.rotation.y = Math.PI / 2; // modelin +z'si duvardan koridora (+x) bakar
-  model.position.x = -KUYUMCU_3D.cepheZ * yatay;
+  model.position.x = -ayar.cepheZ * yatay;
 
-  const { x, y, z, gen, yuk, renk, opaklik } = KUYUMCU_3D.hale;
+  const { x, y, z, gen, yuk, opaklik } = ayar.hale;
   const hale = new Mesh(
     new PlaneGeometry(gen, yuk),
-    new MeshBasicMaterial({ map: haleDokusu(), color: renk, transparent: true, opacity: opaklik, blending: AdditiveBlending, depthWrite: false, fog: false }),
+    new MeshBasicMaterial({ map: haleDokusu(), color: HALE_RENGI, transparent: true, opacity: opaklik, blending: AdditiveBlending, depthWrite: false, fog: false }),
   );
   hale.position.set(x, y, z);
   model.add(hale);
@@ -108,7 +120,7 @@ function kuyumcu3D(kaynak: Mesh) {
 export function useCarsiParcasi() {
   const dokular = useLoader(TextureLoader, DUKKAN_DOKULARI);
   const [tavanDokusu, zeminDokusu] = useLoader(TextureLoader, [TAVAN_DOKUSU, ZEMIN_DOKUSU]);
-  const [kuyumcuGltf] = useLoader(GLTFLoader, [KUYUMCU_MODELI]);
+  const dukkanGltflari = useLoader(GLTFLoader, DUKKAN_MODELLERI);
   const modeller = useModeller();
 
   return useMemo(() => {
@@ -117,27 +129,27 @@ export function useCarsiParcasi() {
 
     // Dükkânlar: sol duvar oyuncunun geçtiği sırayla 1-2-3-4, sağ duvar görselin
     // soldan sağa okunuşuyla 3-4-1-2. Karşılıklı iki dükkân hiç aynı olmaz.
-    // Sol duvardaki kuyumcular (i % 4 === 0) birleştirilmez, her biri ayrı LOD olur.
+    // Her dükkân ayrı LOD: yakında 3D model, uzakta 2D doku düzlemi. Sağ duvarda LOD 180° döner
+    // (ayna değil): model de düzlem de yola bakar.
     dokular.forEach((doku) => (doku.colorSpace = SRGBColorSpace));
     const dukkanMalzemeleri = dokular.map((doku) => new MeshBasicMaterial({ map: doku }));
-    const kuyumcuModeli = kuyumcu3D(kuyumcuGltf.scene.getObjectByProperty('type', 'Mesh') as Mesh);
-    const kuyumcuDuzlemi = duvarDuzlemi(dukkanGen, dukkanYuk, true, dukkanYuk / 2, 0).translate(duvarX, 0, 0); // LOD'un yerine göre
+    const modeller3D = dukkanGltflari.map((gltf, d) => dukkan3D(gltf.scene.getObjectByProperty('type', 'Mesh') as Mesh, DUKKAN_3D[d]));
+    const dukkanDuzlemi = duvarDuzlemi(dukkanGen, dukkanYuk, true, dukkanYuk / 2, 0).translate(duvarX, 0, 0); // LOD'un yerine göre
 
-    const dukkanGeolari: BufferGeometry[][] = DUKKAN_DOKULARI.map(() => []);
     for (let i = 0; i < DUKKAN_SAYISI; i++) {
       const solZ = PARCA_UZUNLUGU / 2 - (i + 0.5) * dukkanGen; // yakın uçtan ileriye
-      if (i % 4 === 0) {
+      for (const [sol, d, z] of [
+        [true, i % 4, solZ],
+        [false, (i + 2) % 4, -solZ], // uzak uçtan geriye
+      ] as const) {
         const lod = new LOD();
-        lod.addLevel(kuyumcuModeli.clone(), 0);
-        lod.addLevel(new Mesh(kuyumcuDuzlemi, dukkanMalzemeleri[0]), KUYUMCU_3D.mesafe);
-        lod.position.set(-duvarX, 0, solZ);
+        lod.addLevel(modeller3D[d].clone(), 0);
+        lod.addLevel(new Mesh(dukkanDuzlemi, dukkanMalzemeleri[d]), LOD_MESAFESI);
+        lod.position.set(sol ? -duvarX : duvarX, 0, z);
+        if (!sol) lod.rotation.y = Math.PI;
         parca.add(lod);
-      } else {
-        dukkanGeolari[i % 4].push(duvarDuzlemi(dukkanGen, dukkanYuk, true, dukkanYuk / 2, solZ));
       }
-      dukkanGeolari[(i + 2) % 4].push(duvarDuzlemi(dukkanGen, dukkanYuk, false, dukkanYuk / 2, -solZ)); // uzak uçtan geriye
     }
-    dukkanMalzemeleri.forEach((malz, i) => ekle(dukkanGeolari[i], malz));
 
     // Dükkân üstü: taş duvar kemer başına kadar.
     const ustYuk = kemerBasi - dukkanYuk;
@@ -159,7 +171,7 @@ export function useCarsiParcasi() {
         const derinlik = model.geometry.boundingBox!.max.z * 2 * sus.olcek;
         model.scale.setScalar(sus.olcek);
         model.rotation.y = sol ? Math.PI / 2 : -Math.PI / 2;
-        model.position.set((sol ? -1 : 1) * (duvarX - SUS_BOSLUK - derinlik / 2), 0, z);
+        model.position.set((sol ? -1 : 1) * (duvarX - DUKKAN_3D[dukkan].yerTasma - derinlik / 2), 0, z);
         parca.add(model);
       }
     }
@@ -209,5 +221,5 @@ export function useCarsiParcasi() {
     KEMER.renkler.forEach((renk, i) => ekle(kemerGeolari[i], new MeshLambertMaterial({ color: renk })));
 
     return parca;
-  }, [dokular, tavanDokusu, zeminDokusu, kuyumcuGltf, modeller]);
+  }, [dokular, tavanDokusu, zeminDokusu, dukkanGltflari, modeller]);
 }

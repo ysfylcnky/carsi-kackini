@@ -1,5 +1,5 @@
 # Meshy dükkân modelini oyuna hazırlar. Proje kökünden çalıştır:
-#   python scripts/dukkan-modeli-hazirla.py kuyumcu
+#   python scripts/dukkan-modeli-hazirla.py kuyumcu  (halici, baharatci, lambaci)
 # Girdi:  assets/models/ham/dukkan_<ad>.glb (yedek, git'e girmez)
 # Çıktı:  assets/models/dukkanlar/dukkan_<ad>.glb
 # Gerekli: Pillow, Node (npx @gltf-transform/cli)
@@ -62,7 +62,7 @@ def main():
         m.pop('occlusionTexture', None)
         pbr = m.setdefault('pbrMetallicRoughness', {})
         pbr.pop('metallicRoughnessTexture', None)
-        pbr['metallicFactor'], pbr['roughnessFactor'] = 0, 1
+        pbr['metallicFactor'], pbr['roughnessFactor'] = 0, 0.8
 
         # Renk dokusunu ısıt; yeni PNG bin'in sonuna eklenir, eskisi prune'da düşer.
         resim = gltf['images'][gltf['textures'][pbr['baseColorTexture']['index']]['source']]
