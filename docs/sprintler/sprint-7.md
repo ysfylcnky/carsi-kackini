@@ -2,6 +2,11 @@
 
 **Hedef:** Oyunun "tadı tuzu".
 
+**Sprint 6'dan gelenler:**
+
+- [ ] Tam boy engel (mor kutu) yerine karakter modelleri: çaycı, 3 turist (foto, gösterme, selfie), hamal + yükü. Modeller Sprint 5'te `assets/models/engeller/`'e kondu, animasyonlu; oyuna bağlanmadı. Halıcı da bu engellerden kaçsın.
+- [ ] Art arda kayma: kayma bitip karakter kalkar kalkmaz aşağı kaydırma yeniden çalışsın. Şu an kayma bitince 0,3 sn bekleme var (`EGILME.bekleme`); hızlanınca üst üste kayma gereken yerlerde kaydırma boşa gidiyor, oyun gereksiz zorlaşıyor. Kayarken gelen kaydırma yine uzatmasın.
+
 - [ ] 🧞 Uçan halı: birkaç saniye havada, engellerin üstünden, altın yağmuru.
 - [ ] 🍬 Lokum: altın mıknatısı.
 - [ ] 🧿 Nazar boncuğu: bir çarpmayı affeder, kırılma efekti.
