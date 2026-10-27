@@ -6,32 +6,32 @@
 
 | | |
 |---|---|
-| Son tamamlanan sprint | 5 — Kapalıçarşı sahnesi (görsel kimlik) |
-| Aktif sprint | Sprint 6 (başlangıç: 2026-10-27) |
-| Sıradaki | Sprint 6 — Karakterler ve animasyonlar |
-| Son güncelleme | 2026-10-27 |
+| Son tamamlanan sprint | 6 — Karakterler ve animasyonlar |
+| Aktif sprint | — |
+| Sıradaki | Sprint 7 — Güçlendirmeler, ses, titreşim |
+| Son güncelleme | 2026-10-28 |
 
 ## Oyunda şu an neler çalışıyor (en fazla 8 madde)
 
-- Ekranlar: geçici menü (rekor + toplam altın, "Oyna") → oyun; ⏸/"Devam" perdesi; "Yakalandın!" perdesi (skor, mesafe, altın, rekor, "Yeni rekor!", Tekrar oyna, Ana menü).
-- Çarşı: 4 dükkân (kuyumcu, halıcı, baharatçı, lambacı) 32 m'ye kadar 3D Meshy modeli, uzakta 2D doku (LOD); üstte taş örgü, İznik çinili tonoz tavan, 9,2 m'de bir taş kemer, taş zemin; her duvarda 8 dükkânda 1 süs (halı / çuval). Yol 18,4 m'lik parça havuzu (sonsuz).
-- Görüntü: sıcak turuncu sis (20–70 m), lamba haleleri; bloom / gölge yok. iPhone'da 60 FPS, ~130k üçgen (geliştirme modunda HUD'da sayaç).
-- Hız 10 → 25 m/sn (~100 sn); hareket: 3 şerit, zıplama (2 m / 0.7 sn), eğilme, havada aşağı → hızlı iniş. Oyuncu hâlâ küp.
-- Engeller: alçak (çuval / halı, 1 m → zıpla), lamba (demir gergiye zincirle asılı, 0,8 m'den yukarıda → eğil), tam boy (mor kutu, Sprint 6'da karakter). 24'lük havuz, 70 m'de doğar; zorlukla sıklık artar.
-- Altınlar: sikke, 30'luk havuz; boş şeride 5'li sıra ya da alçak engel üstünde zıplama yayı.
-- Skor = metre + altın × 10; HUD sol üstte. Rekor ve toplam altın AsyncStorage'da (`kayit`), açılışta `_layout`'ta yüklenir.
-- Çarpışma: önden → oyun biter. Yandan sürtünme → geri seker, %20 yavaşlar, halıcı (yeşil kutu) 5 sn arkada; bu sürede ikinci sürtünme → yakalandın.
+- Ekranlar: geçici menü (rekor + toplam altın, "Oyna") → oyun; ⏸/"Devam" perdesi; yakalanma sahnesi → "Halıyı aldın! 🧞" perdesi (skor, mesafe, altın, rekor, "Yeni rekor!", Tekrar oyna, Ana menü).
+- Çarşı: 4 dükkân 32 m'ye kadar 3D Meshy modeli, uzakta 2D doku (LOD); üstte taş örgü, İznik çinili tonoz, taş kemerler, taş zemin, dükkân önü süsleri. Sıcak turuncu sis, lamba haleleri. iPhone'da 60 FPS, ~170k üçgen.
+- Turist (oyuncu): Meshy rig'li model + sırt çantası, mavi şort, ayak altı gölge. Klipler: koşma (yol hızıyla hızlanır), zıplama, kayma, düşme; sendeleme kodla. 0,12 sn geçişler.
+- Hareket: 3 şerit, zıplama (2 m / 0,7 sn), kayma (0,8 sn, ardından 0,3 sn bekleme), havada aşağı → hızlı iniş. Hız 10 → 25 m/sn.
+- Engeller: alçak (çuval / halı → zıpla), lamba (zincirle gergiye asılı → eğil), tam boy (hâlâ mor kutu). Altınlar: sikke, 5'li sıra ya da zıplama yayı. Skor = metre + altın × 10.
+- Halıcı amca: yandan sürtünmede 5 sn arkada koşar (koşma klibi), sonra yavaşça geri düşer; alçak engelin üstünden zıplar, lambanın altından eğilir (kodla). Bu sürede ikinci sürtünme ya da önden çarpma → yakalanma.
+- Yakalanma sahnesi: dünya durur, turist düşer, halıcı koşup yetişir ve sevinir, kamera arkadan yana döner (~3 sn), sonra sonuç perdesi.
+- Rekor ve toplam altın AsyncStorage'da (`kayit`); geliştirme modunda HUD'da FPS / üçgen sayacı.
 
 ## Önemli teknik kararlar (en fazla 8 madde)
 
-- **Expo SDK 58:** sürüm telefondaki Expo Go ile aynı olmalı. Paketleri `npx expo install` ile kur.
-- **three `~0.185.1`'de sabit:** 0.186 RN'de açılışta çöküyor (`process.emitWarning`).
-- Ayar sayıları `src/oyun/sabitler.ts`'te; zorlukla değişenler `{ ilk, son }` + `zorlukla(d, hiz)`. Engel boyutu = çarpışma kutusu (`ENGEL_TIPLERI`), model kutuya oranıyla sığar (`gorunusKur`).
-- zustand (`src/store/oyun.ts`): durum, sonuçlar, rekor, toplam altın; sonuçları yalnızca `bitir()` yazar. `useFrame`'de `getState().durum` okunur.
-- Kare başı değişenler ref'te: `girdi`, `kosu` (`yeniKosu()` ile sıfırlanır). Tekrar oyna: `<group key={tur}>` oyun nesnelerini yeniden kurar (Canvas kalır).
-- Havuzlar: gizli mesh boş sayılır. Engeller `altinKoy` ref'i ile Altinlar'a dizi koydurur; sürtünülen engel `userData.surtuldu`.
-- Çarşı (`Carsi.tsx`): tek parça grubu kurulur, parçalar geometri / malzeme paylaşır; aynı malzemeli düzlemler birleştirilir. Dükkân, tavan, zemin `MeshBasicMaterial` (ışık dokuda). Meshy dükkânları `scripts/dukkan-modeli-hazirla.py` ile hazırlanır; sadeleştirilemiyor (UV kenarları), üçgen bütçesi LOD mesafesiyle ayarlanır.
-- Kaydırma: `Gesture.Pan()` + `onUpdate`; dokunuş başına bir hareket, eşik geçilince yön seçilir.
+- **Expo SDK 58** (telefondaki Expo Go ile aynı), paketler `npx expo install` ile. **three `~0.185.1`'de sabit** (0.186 RN'de çöküyor).
+- Ayar sayıları `src/oyun/sabitler.ts`'te; zorlukla değişenler `{ ilk, son }` + `zorlukla(d, hiz)`. Karakter / animasyon ayarları `KARAKTER`, `ANIM`, `SENDELEME`, `HALICI_ENGEL`, `YAKALANMA`.
+- zustand durumları: `menu | oynuyor | durdu | yakalandi | bitti`. `bitir()` sonuçları yazar ve `yakalandi` yapar; Kovalayan sahne bitince `sonucuGoster()` çağırır. `useFrame`'de `getState().durum` okunur.
+- Kare başı değişenler ref'te (`girdi`, `kosu`). Tekrar oyna: `<group key={tur}>` oyun nesnelerini yeniden kurar.
+- Karakterler (`karakterler.ts` → `useKarakter`): useLoader önbelleği, sahne bir kez hazırlanır (ışıksız malzeme, çanta), mixer her kurulumda yeni. Model görünüş, çarpışma oyuncuda görünmez 1 m küp. Kemik adlarında `:` yok (`mixamorigHips`). Model +z'ye bakar → `rotation-y = π`.
+- Klipte kalça yere inerse (`ANIM.kalcaPayi`) model kaldırılır. Meshy klibi yoksa hareket kodla kemiğe eklenir (`mixer.update`'ten sonra `rotateX`).
+- **Doku kopyalama (`texture.clone()`) yok:** R3F native'de kopya siyah çıkıyor; farklı tekrar gerekiyorsa UV ölçeklenir (`uvOlcekle`).
+- Havuzlar: gizli mesh boş sayılır; engel tipi `userData.tip`, havuz listesi Sahne'deki `engeller` ref'iyle Kovalayan'a gider.
 
 ## Devreden görevler
 
@@ -39,8 +39,8 @@
 
 ## Bilinen hatalar / dikkat (en fazla 5 madde)
 
-- 3D dükkân geçişi (LOD) göze batıyor, lamba gergi çubuğu düz ve sırıtıyor → `SPRINTLER.md` "Sonraya".
-- Sprint 5 sahnesi Android'de test edilmedi (sadece iPhone).
+- 3D dükkân geçişi (LOD) göze batıyor, lamba gergi çubuğu düz siyah → `SPRINTLER.md` "Sonraya".
+- Sprint 5–6 Android'de test edildiği bildirilmedi (sadece iPhone).
+- Yakalanma sahnesinde halıcı, oyuncunun hemen önce atladığı engelin içinde durabilir; tam boy engelden kaçmaz.
 - Android'de sistem geri hareketi ekran kenarından çalışır; kaydırmalar ortadan başlamalı.
 - Uygulama arka plana gidince otomatik duraklatma yok.
-- Halıcı peşindeyken ekranın altında sadece üst kısmı görünüyor (`KOVALAYAN.yakinZ`).
