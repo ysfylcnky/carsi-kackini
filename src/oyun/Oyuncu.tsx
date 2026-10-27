@@ -1,10 +1,11 @@
 import { useFrame } from '@react-three/fiber/native';
-import { type RefObject, useRef } from 'react';
-import type { Mesh } from 'three';
+import { type RefObject, useEffect, useRef } from 'react';
+import type { Group, Mesh } from 'three';
 
 import { useOyun } from '@/store/oyun';
 
-import { EGILME, HIZLI_INIS_HIZI, KAMERA, KOVALAYAN, MAKS_DELTA, RENKLER, SERIT_GECIS_HIZI, SERITLER, ZIPLAMA } from './sabitler';
+import { useKarakter } from './karakterler';
+import { EGILME, HIZLI_INIS_HIZI, KAMERA, KARAKTER, KOVALAYAN, MAKS_DELTA, SERIT_GECIS_HIZI, SERITLER, ZIPLAMA } from './sabitler';
 import type { Kosu } from './Yol';
 
 // Kaydırmanın bıraktığı istekler. Kaydırma bayrağı koyar, Oyuncu okuyup temizler.
@@ -14,10 +15,17 @@ export type Girdi = {
   egil: boolean;
 };
 
-// Şimdilik karakter yerine küp. Mesh ref'i Sahne'den gelir; Engeller çarpışma için okur.
+// Oyuncu iki parça: görünmez küp çarpışma kutusudur (ref'i Sahne'den gelir, Engeller okur),
+// turist modeli (`govde`) her kare küpün yerine taşınır.
 export function Oyuncu({ girdi, kosu, kup }: { girdi: RefObject<Girdi>; kosu: RefObject<Kosu>; kup: RefObject<Mesh> }) {
   // t: kalkıştan beri geçen süre, y: yerden yükseklik
   const hareket = useRef({ havada: false, t: 0, y: 0, hizliInis: false, egilmeKalan: 0 });
+  const govde = useRef<Group>(null!);
+  const { model, mixer, eylem } = useKarakter('turist');
+
+  useEffect(() => {
+    eylem.kosma.play();
+  }, [eylem]);
 
   useFrame(({ camera }, delta) => {
     if (useOyun.getState().durum !== 'oynuyor') return; // duraklatınca oyuncu donar
@@ -25,6 +33,7 @@ export function Oyuncu({ girdi, kosu, kup }: { girdi: RefObject<Girdi>; kosu: Re
     const g = girdi.current;
     const h = hareket.current;
     const p = kup.current.position;
+    mixer.update(dt);
 
     // Havadayken gelen zıplama isteği yok sayılır; eğilirken zıplamak eğilmeyi bitirir.
     if (g.zipla) {
@@ -68,7 +77,8 @@ export function Oyuncu({ girdi, kosu, kup }: { girdi: RefObject<Girdi>; kosu: Re
 
     // Sürtünmeden hemen sonra sendeler: kısa süre sağa sola yatar.
     const sendeleme = kosu.current.kovalama - (KOVALAYAN.sure - KOVALAYAN.sendeleme);
-    kup.current.rotation.z = sendeleme > 0 ? Math.sin(sendeleme * 40) * 0.3 : 0;
+    govde.current.rotation.z = sendeleme > 0 ? Math.sin(sendeleme * 40) * 0.3 : 0;
+    govde.current.position.set(p.x, h.y, p.z);
 
     // Kamera oyuncunun arkasında ve yukarısında; x'te yumuşakça takip eder.
     camera.position.x += (p.x - camera.position.x) * (1 - Math.exp(-KAMERA.takipHizi * dt));
@@ -78,9 +88,14 @@ export function Oyuncu({ girdi, kosu, kup }: { girdi: RefObject<Girdi>; kosu: Re
   });
 
   return (
-    <mesh ref={kup} position={[0, 0.5, 0]}>
-      <boxGeometry args={[1, 1, 1]} />
-      <meshStandardMaterial color={RENKLER.oyuncu} />
-    </mesh>
+    <>
+      <mesh ref={kup} position={[0, 0.5, 0]} visible={false}>
+        <boxGeometry args={[1, 1, 1]} />
+      </mesh>
+      {/* Model +z'ye bakar, oyuncu -z'ye koşar: yarım tur döner. */}
+      <group ref={govde} rotation-y={Math.PI} scale={KARAKTER.turist / KARAKTER.modelBoyu}>
+        <primitive object={model} />
+      </group>
+    </>
   );
 }

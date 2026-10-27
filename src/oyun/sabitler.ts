@@ -15,6 +15,12 @@ export const ZIPLAMA = { sure: ZIPLAMA_SURESI, yercekimi: YERCEKIMI, kalkisHizi:
 export const HIZLI_INIS_HIZI = 20; // m/sn; havadayken aşağı kaydırınca
 export const EGILME = { sure: 0.8, boy: 0.5 }; // sn, normal boyun oranı
 
+// Meshy karakterleri 1,7 m boyunda gelir; oyunda bu boylara ölçeklenir.
+// Çarpışma kutusu ayrı (1 m küp), görünüş ona uymak zorunda değil.
+export const KARAKTER = { modelBoyu: 1.7, turist: 1.5 };
+// Sırt çantası turist modelinin biriminde (m, ölçeklenmeden önce): boyu ve sırttaki yeri.
+export const CANTA = { olcek: 0.7, y: 0.95, z: -0.34 };
+
 export const KOSU = {
   baslangicHizi: 10, // m/sn
   maksHiz: 25, // m/sn, hız buradan sonra artmaz
@@ -110,7 +116,6 @@ export const ISIK = {
 export const RENKLER = {
   sis: '#B9763F', // sıcak turuncu; arka plan da bu renk, koridorun ucu sise karışır
   cizgi: '#1F6FA8', // çini mavisi
-  oyuncu: '#A8322D', // halı kırmızısı
   altin: '#E3B23C',
   kovalayan: '#2E5E3A', // halıcının yeşil yeleği
 };
