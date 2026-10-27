@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber/native';
-import { type RefObject, useMemo, useRef } from 'react';
+import { type RefObject, useEffect, useMemo, useRef } from 'react';
 import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial } from 'three';
 
 import { useOyun } from '@/store/oyun';
@@ -69,9 +69,16 @@ function gorunusKur(tip: EngelTipi, model: Mesh, hale: SpriteMaterial) {
 
 // Nesne havuzu: sabit sayıda engel grubu. Her grupta her görünüş hazır bekler, konunca biri açılır.
 // Boştaki grup gizli bekler; yeni satır gelince yolun ucuna konur, oyuncuyu geçince yine gizlenir.
-type Props = { kosu: RefObject<Kosu>; girdi: RefObject<Girdi>; oyuncu: RefObject<Mesh>; altinKoy: RefObject<AltinKoy> };
+// liste: havuzdaki engel grupları; Kovalayan okur (halıcı üstünden atlar / altından geçer).
+type Props = {
+  kosu: RefObject<Kosu>;
+  girdi: RefObject<Girdi>;
+  oyuncu: RefObject<Mesh>;
+  altinKoy: RefObject<AltinKoy>;
+  liste: RefObject<Group[]>;
+};
 
-export function Engeller({ kosu, girdi, oyuncu, altinKoy }: Props) {
+export function Engeller({ kosu, girdi, oyuncu, altinKoy, liste }: Props) {
   // Sonraki satıra kalan mesafe (m). Eksi başlar: ilk satır ilkSatir'da, sonrakiler
   // ilk karelerde normal aralıkla arkasına dizilir (ilk engel için beklenmez).
   const sonrakiSatir = useRef(ENGEL.ilkSatir - ENGEL.cikisUzakligi);
@@ -108,6 +115,7 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy }: Props) {
     kutu.position.set(SERITLER[serit], o.alt + o.yuk / 2, z);
     if (tip === 'lamba') kutu.getObjectByName('gergi')!.position.x = -SERITLER[serit];
     kutu.userData.surtuldu = false;
+    kutu.userData.tip = tip;
     kutu.visible = true;
   }
 
@@ -134,6 +142,10 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy }: Props) {
     const hedef = SERITLER[g.serit];
     if (Math.abs(hedef - x) > 0.05) g.serit += hedef > x ? -1 : 1;
   }
+
+  useEffect(() => {
+    liste.current = kutular;
+  }, [liste, kutular]);
 
   useFrame((_, delta) => {
     if (useOyun.getState().durum !== 'oynuyor') return;

@@ -120,6 +120,27 @@ export const ALTIN = {
 export const ALTIN_PUANI = 10; // skor = metre + altın × bu
 export const skorHesapla = (mesafe: number, altin: number) => Math.floor(mesafe) + altin * ALTIN_PUANI;
 
+// Halıcının engel geçişi (kodla; klibi yok): alçak engelin üstünden zıplar, lambanın altından
+// belini büküp geçer. Engel ortası tam altına geldiğinde hareketin ortasında olur.
+export const HALICI_ENGEL = {
+  sure: 0.6, // sn; zıplama / eğilme süresi
+  yukseklik: 1.3, // m; zıplamanın tepesi (alçak engel 1 m)
+  egilme: 0.7, // rad; bel ve göğüs kemiği ayrı ayrı bu kadar öne bükülür
+};
+
+// Yakalanma sahnesi: turist düşer, halıcı koşup yetişir ve sevinir; kamera arkadan yana döner.
+// Kamera yanda durur: önden bakınca çarpılan engel (lamba, halı) karakterleri kapatıyordu.
+export const YAKALANMA = {
+  kameraSure: 1.2, // sn; kameranın dönüp yaklaşması
+  kameraAci: 1.6, // rad; arkadan (0) yana doğru dönüş, ~92° (engelin biraz önünde biter)
+  kameraYan: 3, // m; oyuncunun yanından açılma (koridorun ortasına doğru; duvar x = 4,2)
+  kameraUzaklik: 4, // m; dönüş yayının z'deki yarıçapı
+  kameraYukseklik: 2.8,
+  haliciHizi: 8, // m/sn; oyuncuya koşarken
+  haliciMesafe: 1.3, // m; oyuncunun bu kadar arkasında durur
+  sevincSure: 1.8, // sn; sevinçten sonra sonuç ekranı açılır
+};
+
 export const KAMERA = {
   yukseklik: 3.5,
   geriMesafe: 6, // oyuncunun ne kadar arkasında

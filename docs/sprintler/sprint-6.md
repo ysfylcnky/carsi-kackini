@@ -4,12 +4,12 @@
 
 - [x] Turist modeli (sırt çantası, şapka, fotoğraf makinesi) — rig'li `.glb`.
 - [x] Halıcı amca modeli (bıyık, yelek, omzunda rulo halı) — rig'li `.glb`.
-- [ ] Animasyonlar (Mixamo vb.): koşma, zıplama, kayma/eğilme, sendeleme, düşme; halıcı için koşma ve "yakaladım" sevinci.
-- [ ] Animasyon geçişleri oyun durumuna bağlansın.
-- [ ] Yakalanma sahnesi: halıcı yetişir, kısa kamera yaklaşması, "Halıyı aldın! 🧞" ekranı.
+- [x] Animasyonlar (Mixamo vb.): koşma, zıplama, kayma/eğilme, sendeleme, düşme; halıcı için koşma ve "yakaladım" sevinci.
+- [x] Animasyon geçişleri oyun durumuna bağlansın.
+- [x] Yakalanma sahnesi: halıcı yetişir, kısa kamera yaklaşması, "Halıyı aldın! 🧞" ekranı.
 
 **Bitti sayılır:**
-- [ ] Animasyon geçişlerinde kopukluk / kayma yok.
-- [ ] Yakalanma anı komik ve net.
+- [x] Animasyon geçişlerinde kopukluk / kayma yok.
+- [x] Yakalanma anı komik ve net.
 
 **Telefonda test:** Yakalanma sahnesini birkaç kişiye göster, tepkilerine bak.

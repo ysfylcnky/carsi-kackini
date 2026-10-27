@@ -101,7 +101,7 @@ export default function Oyun() {
 
       {durum === 'bitti' && (
         <View style={stiller.perde}>
-          <Text style={stiller.baslik}>Yakalandın!</Text>
+          <Text style={stiller.baslik}>Halıyı aldın! 🧞</Text>
           {yeniRekor && <Text style={stiller.yeniRekor}>Yeni rekor!</Text>}
           <Text style={stiller.skor}>{sonSkor}</Text>
           <Text style={stiller.ayrinti}>

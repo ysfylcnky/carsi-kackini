@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber/native';
 import { type RefObject, useEffect, useMemo, useRef } from 'react';
-import { type Group, LoopOnce, type Mesh } from 'three';
+import { type Camera, type Group, LoopOnce, MathUtils, type Mesh, Vector3 } from 'three';
 
 import { useOyun } from '@/store/oyun';
 
@@ -16,6 +16,7 @@ import {
   SENDELEME,
   SERIT_GECIS_HIZI,
   SERITLER,
+  YAKALANMA,
   ZIPLAMA,
   zorlukla,
 } from './sabitler';
@@ -28,7 +29,7 @@ export type Girdi = {
   egil: boolean;
 };
 
-type Klip = 'kosma' | 'ziplama' | 'kayma';
+type Klip = 'kosma' | 'ziplama' | 'kayma' | 'dusme';
 const OLCEK = KARAKTER.turist / KARAKTER.modelBoyu;
 
 // Oyuncu iki parça: görünmez küp çarpışma kutusudur (ref'i Sahne'den gelir, Engeller okur),
@@ -42,10 +43,12 @@ export function Oyuncu({ girdi, kosu, kup }: { girdi: RefObject<Girdi>; kosu: Re
   const golge = useMemo(() => golgeOlustur(), []);
   const bel = useMemo(() => model.getObjectByName('mixamorigSpine')!, [model]);
   const kalca = useMemo(() => model.getObjectByName('mixamorigHips')!, [model]);
+  // Yakalanma sahnesi: başladığından beri geçen süre ve kameranın o andaki yeri.
+  const yakalanma = useRef({ t: 0, kameraBas: new Vector3() });
 
-  // Zıplama ve kayma bir kez oynar, oyundaki süreye sığacak hızda; koşma döngüde.
+  // Zıplama, kayma ve düşme bir kez oynar (zıplama ve kayma oyundaki süreye sığacak hızda); koşma döngüde.
   useEffect(() => {
-    for (const ad of ['ziplama', 'kayma'] as const) {
+    for (const ad of ['ziplama', 'kayma', 'dusme'] as const) {
       eylem[ad].setLoop(LoopOnce, 1);
       eylem[ad].clampWhenFinished = true;
     }
@@ -57,15 +60,63 @@ export function Oyuncu({ girdi, kosu, kup }: { girdi: RefObject<Girdi>; kosu: Re
   // Klip değişimi: yeni klip kendi başlangıç anından yumuşakça girer, eskisi söner.
   function gec(ad: Klip) {
     const yeni = eylem[ad].reset();
-    if (ad !== 'kosma') yeni.time = ANIM[ad].bas;
+    if (ad === 'ziplama' || ad === 'kayma') yeni.time = ANIM[ad].bas;
     yeni.fadeIn(ANIM.gecis).play();
     eylem[klip.current].fadeOut(ANIM.gecis);
     klip.current = ad;
   }
 
+  // Model ve gölge çarpışma kutusunun yerine; kalça klipte yere fazla inerse (kayma, düşme) model kaldırılır.
+  function govdeyiYerlestir() {
+    const p = kup.current.position;
+    const y = hareket.current.y;
+    const gomulme = Math.max(0, ANIM.kalcaPayi - kalca.position.y) * OLCEK;
+    govde.current.position.set(p.x, y + gomulme, p.z);
+    // Gölge yerde kalır, oyuncu yükseldikçe küçülür.
+    golge.position.set(p.x, 0.02, p.z);
+    golge.scale.setScalar(1 / (1 + y));
+  }
+
+  // Yakalanınca: turist düşer (havadaysa yere iner), kamera arkadan yana doğru bir yay
+  // çizerek alçalır ve yaklaşır; ikisini yandan gösterir. Dünya bu sırada durur.
+  function yakalanmaKaresi(camera: Camera, dt: number) {
+    const y = yakalanma.current;
+    const h = hareket.current;
+    const p = kup.current.position;
+    if (klip.current !== 'dusme') {
+      gec('dusme');
+      y.kameraBas.copy(camera.position);
+    }
+    h.y = Math.max(0, h.y - HIZLI_INIS_HIZI * dt);
+    mixer.update(dt);
+    govdeyiYerlestir();
+
+    y.t = Math.min(1, y.t + dt / YAKALANMA.kameraSure);
+    const e = MathUtils.smoothstep(y.t, 0, 1); // yavaş başlar, yavaş biter
+    const aci = e * YAKALANMA.kameraAci;
+    const yon = p.x > 0 ? -1 : 1; // koridorun ortasına doğru açılır
+    const uzaklik = MathUtils.lerp(KAMERA.geriMesafe, YAKALANMA.kameraUzaklik, e);
+    // Yay üzerindeki nokta; başlangıçtaki kamera yerinden ona doğru kayar (ilk karede sıçrama olmasın).
+    camera.position
+      .set(
+        p.x + yon * Math.sin(aci) * YAKALANMA.kameraYan,
+        MathUtils.lerp(KAMERA.yukseklik, YAKALANMA.kameraYukseklik, e),
+        p.z + Math.cos(aci) * uzaklik,
+      )
+      .lerp(y.kameraBas, 1 - e);
+    // Bakış: önceki bakış noktasından iki karakterin arasına.
+    camera.lookAt(
+      MathUtils.lerp(y.kameraBas.x, p.x, e),
+      MathUtils.lerp(1, 0.6, e),
+      MathUtils.lerp(p.z - KAMERA.ileriBakis, p.z + YAKALANMA.haliciMesafe / 2, e),
+    );
+  }
+
   useFrame(({ camera }, delta) => {
-    if (useOyun.getState().durum !== 'oynuyor') return; // duraklatınca oyuncu ve animasyon donar
+    const durum = useOyun.getState().durum;
     const dt = Math.min(delta, MAKS_DELTA);
+    if (durum === 'yakalandi') return yakalanmaKaresi(camera, dt);
+    if (durum !== 'oynuyor') return; // duraklatınca oyuncu ve animasyon donar
     const g = girdi.current;
     const h = hareket.current;
     const p = kup.current.position;
@@ -129,12 +180,7 @@ export function Oyuncu({ girdi, kosu, kup }: { girdi: RefObject<Girdi>; kosu: Re
       bel.rotateZ(Math.sin(sendeleme * SENDELEME.hiz) * SENDELEME.yana * zarf);
     }
 
-    // Kalça klipte yere fazla inerse (kayma) model o kadar kaldırılır.
-    const gomulme = Math.max(0, ANIM.kalcaPayi - kalca.position.y) * OLCEK;
-    govde.current.position.set(p.x, h.y + gomulme, p.z);
-    // Gölge yerde kalır, oyuncu yükseldikçe küçülür.
-    golge.position.set(p.x, 0.02, p.z);
-    golge.scale.setScalar(1 / (1 + h.y));
+    govdeyiYerlestir();
 
     // Kamera oyuncunun arkasında ve yukarısında; x'te yumuşakça takip eder.
     camera.position.x += (p.x - camera.position.x) * (1 - Math.exp(-KAMERA.takipHizi * dt));

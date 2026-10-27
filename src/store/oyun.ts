@@ -3,7 +3,8 @@ import { create } from 'zustand';
 
 import { skorHesapla } from '@/oyun/sabitler';
 
-export type Durum = 'menu' | 'oynuyor' | 'durdu' | 'bitti';
+// yakalandi: oyun bitti, yakalanma sahnesi oynuyor (dünya durur, karakterler ve kamera oynar); sonra bitti.
+export type Durum = 'menu' | 'oynuyor' | 'durdu' | 'yakalandi' | 'bitti';
 
 const KAYIT_ANAHTARI = 'kayit'; // AsyncStorage'da { rekor, toplamAltin } JSON'u
 
@@ -23,6 +24,7 @@ type OyunStore = {
   durdur: () => void;
   devam: () => void;
   bitir: (mesafe: number, altin: number) => void;
+  sonucuGoster: () => void;
   menuyeDon: () => void;
 };
 
@@ -45,13 +47,15 @@ export const useOyun = create<OyunStore>((set, get) => ({
   durdur: () => set({ durum: 'durdu' }),
   devam: () => set({ durum: 'oynuyor' }),
   bitir: (mesafe, altin) => {
-    if (get().durum === 'bitti') return; // ikinci çağrı rekoru zaten yazılmış sanıp "yeni rekor"u silmesin
+    if (get().durum !== 'oynuyor') return; // ikinci çağrı rekoru zaten yazılmış sanıp "yeni rekor"u silmesin
     const skor = skorHesapla(mesafe, altin);
     const yeniRekor = skor > get().rekor;
     const rekor = Math.max(skor, get().rekor);
     const toplamAltin = get().toplamAltin + altin;
-    set({ durum: 'bitti', sonMesafe: mesafe, sonAltin: altin, sonSkor: skor, yeniRekor, rekor, toplamAltin });
+    set({ durum: 'yakalandi', sonMesafe: mesafe, sonAltin: altin, sonSkor: skor, yeniRekor, rekor, toplamAltin });
     AsyncStorage.setItem(KAYIT_ANAHTARI, JSON.stringify({ rekor, toplamAltin })).catch(() => {});
   },
+  // Yakalanma sahnesi bitince (Kovalayan çağırır) sonuç ekranı açılır.
+  sonucuGoster: () => set((s) => (s.durum === 'yakalandi' ? { durum: 'bitti' } : s)),
   menuyeDon: () => set({ durum: 'menu' }),
 }));
