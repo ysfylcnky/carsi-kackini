@@ -35,3 +35,4 @@ Her sprintin görevleri kendi dosyasında: `docs/sprintler/sprint-N.md`
 | three'yi 0.186+ sürümüne yükselt (0.186'daki `process.emitWarning` RN'de çöküyor; R3F/three düzeltince) | 1 |
 | 3D dükkân geçişi (LOD, 32 m) göze batıyor, dükkânlar sıra sıra "patlıyor". Sebep: uzak 2D doku konsept görselden, 3D model Meshy'den; birbirine benzemiyor. Fikir: uzak dokuyu 3D modelin kendi görüntüsünden üret (impostor) ya da yumuşak geçiş (opaklık). Yoğun sis denendi, olmadı | 5 |
 | Lamba gergi çubuğu düz siyah çubuk gibi sırıtıyor; süslü dövme demir tasarımı (model ya da kodda kıvrımlı uçlar) | 5 |
+| Dükkânların üstü ile tavan arasında simsiyah yatay şerit var, kötü duruyor (telefon ekran görüntüsü, Sprint 6 testinde fark edildi) | 6 |

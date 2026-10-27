@@ -13,13 +13,34 @@ const YERCEKIMI = (8 * ZIPLAMA_YUKSEKLIGI) / ZIPLAMA_SURESI ** 2;
 export const ZIPLAMA = { sure: ZIPLAMA_SURESI, yercekimi: YERCEKIMI, kalkisHizi: (YERCEKIMI * ZIPLAMA_SURESI) / 2 };
 
 export const HIZLI_INIS_HIZI = 20; // m/sn; havadayken aşağı kaydırınca
-export const EGILME = { sure: 0.8, boy: 0.5 }; // sn, normal boyun oranı
+// sure: sn; boy: normal boyun oranı; bekleme: kayma bitince yenisi için beklenen süre (sn),
+// art arda kaydırarak hiç kalkmadan kayılamasın.
+export const EGILME = { sure: 0.8, boy: 0.5, bekleme: 0.3 };
 
 // Meshy karakterleri 1,7 m boyunda gelir; oyunda bu boylara ölçeklenir.
 // Çarpışma kutusu ayrı (1 m küp), görünüş ona uymak zorunda değil.
 export const KARAKTER = { modelBoyu: 1.7, turist: 1.5 };
 // Sırt çantası turist modelinin biriminde (m, ölçeklenmeden önce): boyu ve sırttaki yeri.
 export const CANTA = { olcek: 0.7, y: 0.95, z: -0.34 };
+export const GOLGE = { boy: 0.9, opaklik: 0.45 }; // m; karakterin altındaki yumuşak koyu leke
+
+// Animasyon klipleri (Meshy). bas / son: klibin oyunda kullanılan parçası (sn);
+// zıplama ve kayma bu parçayı oyundaki süreye (ZIPLAMA.sure, EGILME.sure) sığdıracak hızda oynar.
+export const ANIM = {
+  gecis: 0.12, // sn; iki klip arasındaki yumuşak geçiş
+  ziplama: { bas: 0.45, son: 1.25 }, // kalkış öncesi çömelme atlanır
+  // Klipte 0,9 sn'den sonra kalça iyice yerin altına iniyor: orada kesilir, kalkışı koşmaya geçiş yapar.
+  kayma: { bas: 0.15, son: 0.85 },
+  // Kalça kemiği yerden bu kadar alçalınca (model birimi, m) model yukarı itilir: kayarken ve
+  // düşerken klip kalçayı zeminin altına indiriyor, gövde yere gömülmesin. Kalça etinin kalınlığı.
+  kalcaPayi: 0.15,
+  // Koşma klibinin oynama hızı (1 = Meshy'deki hız); yol hızıyla birlikte artar.
+  // Ayağı zemine tam yapıştırmak 3,4×–8,5× isterdi (kısa bacak); o kadarı gülünç duruyor.
+  kosmaOrani: { ilk: 1.5, son: 2.2 },
+};
+
+// Sürtünmede gövdenin sendelemesi (kodla, klibin üstüne). rad; hiz: yalpalama sıklığı.
+export const SENDELEME = { one: 0.5, yana: 0.35, hiz: 25, adim: 0.5 }; // adim: koşma klibi bu orana yavaşlar
 
 export const KOSU = {
   baslangicHizi: 10, // m/sn

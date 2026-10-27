@@ -1,9 +1,10 @@
 import { useLoader } from '@react-three/fiber/native';
 import { useMemo } from 'react';
-import { type AnimationAction, AnimationMixer, type Group, Mesh, MeshBasicMaterial, type MeshStandardMaterial } from 'three';
+import { type AnimationAction, AnimationMixer, type Group, Mesh, MeshBasicMaterial, type MeshStandardMaterial, PlaneGeometry } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
-import { CANTA } from './sabitler';
+import { haleDokusu } from './modeller';
+import { CANTA, GOLGE } from './sabitler';
 
 /* eslint-disable @typescript-eslint/no-require-imports -- Expo kuralı .glb'yi varlık saymıyor */
 const DOSYALAR = {
@@ -16,6 +17,20 @@ export type Karakter = { model: Group; mixer: AnimationMixer; eylem: Record<stri
 
 // Işıksız malzeme: Meshy ışığı dokuya pişirmiş, telefonda en ucuzu.
 const basitMalzeme = (m: Mesh) => new MeshBasicMaterial({ map: (m.material as MeshStandardMaterial).map });
+
+// Karakterin altındaki yumuşak gölge: lamba halesi dokusu siyaha boyanır. Gerçek gölgeden çok ucuz,
+// karakteri zeminden ayırır ve zıplarken yüksekliği belli eder.
+const golgeMalzemesi = new MeshBasicMaterial({
+  color: '#000',
+  map: haleDokusu(),
+  transparent: true,
+  opacity: GOLGE.opaklik,
+  depthWrite: false,
+});
+export function golgeOlustur() {
+  const geo = new PlaneGeometry(GOLGE.boy, GOLGE.boy).rotateX(-Math.PI / 2);
+  return new Mesh(geo, golgeMalzemesi);
+}
 
 // Meshy karakteri: iskeletli (Mixamo kemik adları) tek mesh, yüzü +z'ye bakar, boyu 1,7 m.
 // useLoader dosyayı önbellekte tutar: tekrar oyna'da aynı sahne kullanılır, hazırlık bir kez yapılır;
