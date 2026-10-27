@@ -33,4 +33,5 @@ Her sprintin görevleri kendi dosyasında: `docs/sprintler/sprint-N.md`
 | Fikir | Hangi sprintte geldi |
 |---|---|
 | three'yi 0.186+ sürümüne yükselt (0.186'daki `process.emitWarning` RN'de çöküyor; R3F/three düzeltince) | 1 |
-| Yakındaki dükkânlar Meshy 3D modeli olsun; şimdiki 2D dükkân duvarı (`Carsi.tsx`) uzak görünüm (LOD) olarak kalır | 5 |
+| 3D dükkân geçişi (LOD, 32 m) göze batıyor, dükkânlar sıra sıra "patlıyor". Sebep: uzak 2D doku konsept görselden, 3D model Meshy'den; birbirine benzemiyor. Fikir: uzak dokuyu 3D modelin kendi görüntüsünden üret (impostor) ya da yumuşak geçiş (opaklık). Yoğun sis denendi, olmadı | 5 |
+| Lamba gergi çubuğu düz siyah çubuk gibi sırıtıyor; süslü dövme demir tasarımı (model ya da kodda kıvrımlı uçlar) | 5 |

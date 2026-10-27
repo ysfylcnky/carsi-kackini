@@ -21,7 +21,7 @@
 - [x] Hareketsiz engel kutuları → `cuval`, `hali`, `lamba` modelleri.
 - [x] Altın sikke (silindir).
 - [x] Işık ve sis.
-- [ ] FPS ve üçgen ölçümü.
+- [x] FPS ve üçgen ölçümü (60 FPS, ~130k üçgen).
 - [x] `docs/LISANSLAR.md` güncelle (doku kaynakları ❓, kullanıcı dolduracak).
 
 ## Doku hazırlama
@@ -45,11 +45,14 @@
 | Dükkân ölçüsü | 2,3 m genişlik x 4 m yükseklik |
 | Sıra | Sol duvar 1-2-3-4, sağ duvar 3-4-1-2. Rastgele karıştırma **yok**, ayna **yok** |
 | Malzeme | Dükkân, tavan: `MeshBasicMaterial` (ışık görselde pişmiş). Sis etkilesin |
-| Dükkân üstü | Duvar taş rengiyle tavana kadar devam eder |
-| Koridor kemerleri | Kodda siyah-beyaz çizgili bloklar, her 2 dükkânda bir (4,6 m), sütun hizasında |
-| Tavan | Kemerler arasında kavisli yüzey + `tavan_iznik` dokusu |
+| Dükkân üstü | Taş örgü (zemin dokusu, hafif koyu tonla) tavana kadar devam eder |
+| Koridor kemerleri | Kodda koyu-açık çizgili bloklar, her 4 dükkânda bir (9,2 m), sütun hizasında; bloklar birbirine tam oturan halka dilimleri, dış kenarı tavana gömülü (titreme yok) |
+| Tavan | Kemerler arasında kavisli yüzey + `tavan_iznik` dokusu (karo ~4,4 m, anisotropi açık) |
 | Zemin | `zemin_tas` dokusu tekrarlı |
-| Dükkân önü süs | `cuval.glb` veya `hali.glb`, her 2 dükkânda 1 tane, duvara yakın, şeritlere taşmaz |
+| Dükkân önü süs | Her duvarda 8 dükkânda 1: solda halıcı önünde `hali.glb`, sağda baharatçı önünde `cuval.glb`; duvara yakın, şeritlere taşmaz |
+| 3D dükkân (LOD) | 32 m'den yakında 3D model, uzakta 2D doku (~130k üçgen). Sis 20–70 m'de kaldı (10–60 fazla puslu). Meshy modelleri sadeleştirilemiyor (doku parçaları kenarları kilitliyor). Geçiş hâlâ belirgin → Sonraya |
+| Engel boyutu | Alçak 1,9 × 1 × 1,3 m (zıplanır), lamba 1,9 m genişlik, 0,8 m'den yukarıda (eğilinir) |
+| Lamba askısı | Kısa zincir + kemer başı yüksekliğinde (5 m) duvardan duvara demir gergi çubuğu |
 | Engeller | Hareketsiz engel kutuları `cuval`, `hali`, `lamba` modelleriyle değişir |
 | Işık | Sıcak turuncu sis, lambalarda kendi ışığını veren malzeme + hale sprite'ı. Bloom yok, gölge yok |
 | Altın sikke | Kodda silindir |
