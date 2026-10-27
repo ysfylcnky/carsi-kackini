@@ -32,14 +32,17 @@ export const CARSI = {
 export const ZEMIN_GENISLIGI = CARSI.duvarX * 2;
 export const PARCA_UZUNLUGU = CARSI.dukkanGen * 8; // tek yol parçası: duvar deseni (4 dükkân) iki kez tam oturur
 export const PARCA_SAYISI = 7; // havuzdaki parça sayısı; toplam boy sisin ötesine uzanmalı
-export const SIS = { yakin: 20, uzak: 70 }; // m; sis yakında başlar, uzakta her şeyi gizler
+// m; sis yakında başlar, uzakta her şeyi gizler. 10–60 denendi: geçişi örtmedi, koridor fazla puslu oldu.
+export const SIS = { yakin: 20, uzak: 70 };
 export const HAVUZA_DONUS = 5; // m; oyuncunun bu kadar arkasına geçen engel / altın havuza döner
 
 // Engellerin çarpışma kutusu (m); alt: kutunun yerden yüksekliği. Model kutuya oranı bozulmadan sığar
 // ve tabanına oturur (Engeller.tsx). Tam boy engel Sprint 6'ya kadar renkli kutu.
 export const ENGEL_TIPLERI = {
-  alcak: { gen: 1.6, yuk: 0.8, der: 1, alt: 0 }, // halı rulosu / baharat çuvalı → zıpla
-  lamba: { gen: 1.6, yuk: 1.7, der: 0.6, alt: 0.8 }, // sarkan lamba → eğil; zincir tavana çıkar
+// Oyuncu 1 m boyunda, eğilince 0,5 m; zıplama 2 m. Alçak engel 1 m'yi geçerse zıplama zorlaşır;
+// lamba 0,8 m'den aşağı inerse eğilen oyuncu altından geçemez.
+  alcak: { gen: 1.9, yuk: 1, der: 1.3, alt: 0 }, // halı rulosu / baharat çuvalı → zıpla
+  lamba: { gen: 1.9, yuk: 1.7, der: 0.8, alt: 0.8 }, // sarkan lamba → eğil; zincirle kemer gergisine asılı
   tam: { gen: 1.6, yuk: 2.5, der: 1, alt: 0 }, // çaycı / hamal / turist → şerit değiştir
 };
 export const TAM_ENGEL_RENGI = '#5A3A7A';

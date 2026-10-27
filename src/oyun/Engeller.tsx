@@ -8,7 +8,7 @@ import type { AltinKoy } from './Altinlar';
 import { carpisiyor, yandanMi } from './carpisma';
 import { haleDokusu, type ModelAdi, useModeller } from './modeller';
 import type { Girdi } from './Oyuncu';
-import { ALTIN, ENGEL, ENGEL_TIPLERI, type EngelTipi, HAVUZA_DONUS, ISIK, KOVALAYAN, MAKS_DELTA, SERITLER, TAM_ENGEL_RENGI, zorlukla } from './sabitler';
+import { ALTIN, CARSI, ENGEL, ENGEL_TIPLERI, type EngelTipi, HAVUZA_DONUS, ISIK, KOVALAYAN, MAKS_DELTA, SERITLER, TAM_ENGEL_RENGI, zorlukla } from './sabitler';
 import type { Kosu } from './Yol';
 
 const TIPLER = Object.keys(ENGEL_TIPLERI) as EngelTipi[];
@@ -16,7 +16,9 @@ const rastgele = (n: number) => Math.floor(Math.random() * n);
 
 // Her tipin olası görünüşleri; engel konunca biri rastgele seçilir. kutu: modeli Sprint 6'da gelecek.
 const GORUNUSLER: Record<EngelTipi, (ModelAdi | 'kutu')[]> = { alcak: ['cuval', 'hali'], lamba: ['lamba'], tam: ['kutu'] };
-const ZINCIR = { ust: 8, yaricap: 0.03, renk: '#3A2A1E' }; // lamba zinciri tavana (m)
+// Lamba zincirle, kemer başı yüksekliğinde duvardan duvara uzanan demir gergi çubuğuna asılı (m).
+const ZINCIR = { yaricap: 0.03, renk: '#3A2A1E' };
+const GERGI = { y: CARSI.kemerBasi, yaricap: 0.05 };
 const LAMBA_HALESI = 2.2; // m; lambanın çevresindeki parıltı sprite'ı
 
 // Bir satır: her şerit için engel tipi ya da boş (null). 1–3 engel konur (hız
@@ -47,10 +49,16 @@ function gorunusKur(tip: EngelTipi, model: Mesh, hale: SpriteMaterial) {
   g.add(m);
   if (tip === 'lamba') {
     const tepe = olcek * (max.y - min.y);
-    const boy = ZINCIR.ust - o.alt - tepe;
-    const zincir = new Mesh(new CylinderGeometry(ZINCIR.yaricap, ZINCIR.yaricap, boy, 4), new MeshBasicMaterial({ color: ZINCIR.renk }));
+    const demir = new MeshBasicMaterial({ color: ZINCIR.renk });
+    const boy = GERGI.y - o.alt - tepe;
+    const zincir = new Mesh(new CylinderGeometry(ZINCIR.yaricap, ZINCIR.yaricap, boy, 4), demir);
     zincir.position.y = tepe + boy / 2;
     g.add(zincir);
+    // Gergi koridorun ortasında durur: x'i engel konunca şeride göre ayarlanır (engelKoy).
+    const gergi = new Mesh(new CylinderGeometry(GERGI.yaricap, GERGI.yaricap, CARSI.duvarX * 2, 6).rotateZ(Math.PI / 2), demir);
+    gergi.name = 'gergi';
+    gergi.position.y = GERGI.y - o.alt;
+    g.add(gergi);
     const parilti = new Sprite(hale);
     parilti.position.y = tepe / 2;
     parilti.scale.setScalar(LAMBA_HALESI);
@@ -98,6 +106,7 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy }: Props) {
     for (const c of kutu.children) c.visible = c.name === gorunus;
     kutu.scale.set(o.gen, o.yuk, o.der);
     kutu.position.set(SERITLER[serit], o.alt + o.yuk / 2, z);
+    if (tip === 'lamba') kutu.getObjectByName('gergi')!.position.x = -SERITLER[serit];
     kutu.userData.surtuldu = false;
     kutu.visible = true;
   }
