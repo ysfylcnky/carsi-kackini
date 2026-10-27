@@ -1,12 +1,12 @@
-import { useLoader } from '@react-three/fiber/native';
+import { useLoader, useThree } from '@react-three/fiber/native';
 import { useMemo } from 'react';
 import {
   AdditiveBlending,
   BackSide,
-  BoxGeometry,
   type BufferGeometry,
   CylinderGeometry,
   DoubleSide,
+  ExtrudeGeometry,
   Group,
   LOD,
   type Material,
@@ -16,6 +16,7 @@ import {
   type MeshStandardMaterial,
   PlaneGeometry,
   RepeatWrapping,
+  Shape,
   SRGBColorSpace,
   TextureLoader,
 } from 'three';
@@ -26,7 +27,7 @@ import { haleDokusu, type ModelAdi, useModeller } from './modeller';
 import { CARSI, ISIK, PARCA_UZUNLUGU, ZEMIN_GENISLIGI } from './sabitler';
 
 const { dukkanGen, dukkanYuk, duvarX, kemerBasi } = CARSI;
-const TAS = '#E8D9B5'; // dokulardaki beyaz alan da bu renkle dolduruldu, birleşme yeri görünmez
+const TAS_TONU = '#D6C6A4'; // dükkân üstü taş duvar: zemin dokusu bu renkle hafif koyulaşır, zeminden ayrılır
 
 // Soldan sağa: kuyumcu, halıcı, baharatçı, lambacı (konsept görseldeki sıra).
 const DUKKAN_DOKULARI = [
@@ -47,21 +48,33 @@ const DUKKAN_MODELLERI = [
 /* eslint-enable @typescript-eslint/no-require-imports */
 const DUKKAN_SAYISI = PARCA_UZUNLUGU / dukkanGen; // bir parçada, her duvarda
 
-// Koridor kemeri: tavanın altında siyah-beyaz taş bloklardan yarım çember.
+// Koridor kemeri: tavanın altında koyu-açık taş bloklardan yarım çember. Bloklar halka dilimi:
+// yan yana tam oturur, birbirine girmez; dış kenar tavana gömülü. Çakışan yüz yok, titreme yok.
 const KEMER = {
-  aralik: 2, // her 2 dükkânda bir, dükkânlar arası sütun hizasında (4,6 m)
+  aralik: 4, // her 4 dükkânda bir, dükkânlar arası sütun hizasında (9,2 m)
   blok: 13, // yarım çemberdeki blok sayısı; tek olunca tepe taşı ortada kalır
   kalinlik: 0.4, // tavandan aşağı taşma (m)
+  gomme: 0.2, // tavanın içine giren kısım (m)
   derinlik: 0.5, // z'de (m)
-  renkler: ['#2B2622', '#EDE1C4'],
+  renkler: ['#4A3A30', '#D9CBA8'], // kontrast yumuşak: uzakta çizgiler kıpırdamaz
 };
-// Dükkân önü süsleri, dükkân sırasına göre (1 = halıcı, 2 = baharatçı): her duvarda her 2 dükkânda 1.
+// Merkezi kemer çemberinin merkezi; a0 → a1 açı aralığında (0 = sağ duvar) halka dilimi.
+function kemerBlogu(a0: number, a1: number) {
+  const ic = duvarX - KEMER.kalinlik;
+  const dis = duvarX + KEMER.gomme;
+  const sekil = new Shape();
+  sekil.absarc(0, 0, dis, a0, a1, false);
+  sekil.absarc(0, 0, ic, a1, a0, true);
+  return new ExtrudeGeometry(sekil, { depth: KEMER.derinlik, bevelEnabled: false, curveSegments: 2 }).translate(0, 0, -KEMER.derinlik / 2);
+}
+// Dükkân önü süsleri: her duvarda parça başına (8 dükkân) 1 tane, karşılıklı gelmez.
+// i = parçadaki dükkân sırası; sol 1 = halıcı, sağ 4 = baharatçı ((4 + 2) % 4).
 // Uzun kenar duvar boyunca, 3D dükkânın yerdeki tezgâhının hemen önünde; en derini (çuval, 0,92 m)
 // bile dış şeridin engel kenarına (x = 2,8) varmaz.
-const SUSLER: Partial<Record<number, { model: ModelAdi; olcek: number }>> = {
-  1: { model: 'hali', olcek: 1.6 },
-  2: { model: 'cuval', olcek: 1 },
-};
+const SUSLER: { sol: boolean; i: number; model: ModelAdi; olcek: number }[] = [
+  { sol: true, i: 1, model: 'hali', olcek: 1.6 },
+  { sol: false, i: 4, model: 'cuval', olcek: 1 },
+];
 // Dokudaki duvar lambaları dükkân aralarındaki sütunlarda, 2,9 m yükseklikte; lambacı → kuyumcu
 // birleşmesinde lamba yok. Önlerine saydam hale düzlemi konur.
 const DUVAR_HALESI = { y: 2.9, boy: 1.1, duvardan: 0.05 };
@@ -72,7 +85,10 @@ const DUVAR_HALESI = { y: 2.9, boy: 1.1, duvardan: 0.05 };
 //   yerTasma: yerdeki tezgâhın koridora taşması (m, ölçekli); dükkân önü süsü bunun önüne konur.
 //   parilti: emissive gücü (doku kendi rengiyle hafif parlar). hale: vitrin içi.
 // Lambacı en parlak dükkân: parıltısı ve halesi daha güçlü.
-const LOD_MESAFESI = 30; // m; kameraya bundan yakın olan dükkân 3D görünür
+// m; bundan yakın dükkân 3D. Uzattıkça üçgen artar (dükkân başı ~4,5k; 32 m'de ekranda ~130k;
+// Meshy modelleri sadeleştirilemiyor, doku parçaları kenarları kilitliyor). Geçiş göze batıyor:
+// SPRINTLER.md "Sonraya".
+const LOD_MESAFESI = 32;
 const HALE_RENGI = '#FFB040';
 const DUKKAN_3D = [
   { cepheZ: 0.27, yerTasma: 0.24, parilti: 0.3, hale: { x: 0.05, y: 1.45, z: -0.3, gen: 1.8, yuk: 1.1, opaklik: 0.6 } },
@@ -80,8 +96,9 @@ const DUKKAN_3D = [
   { cepheZ: 0.72, yerTasma: 0.49, parilti: 0.3, hale: { x: 0, y: 1.7, z: -0.2, gen: 1.8, yuk: 1.2, opaklik: 0.6 } },
   { cepheZ: 0.87, yerTasma: 0.41, parilti: 0.55, hale: { x: 0, y: 1.8, z: -0.6, gen: 2.4, yuk: 2.2, opaklik: 1 } },
 ];
-// Doku karosu tavanda ~2,2 × 2,3 m, zeminde ~2,1 × 2,3 m. Boydaki tekrar tam sayı: parçalar uç uca dikişsiz gelir.
-const TAVAN_TEKRAR = { cevre: 6, boy: DUKKAN_SAYISI };
+// Doku karosu tavanda ~4,4 × 4,6 m (desen alttan okunsun), zeminde ~2,1 × 2,3 m.
+// Boydaki tekrar tam sayı: parçalar uç uca dikişsiz gelir.
+const TAVAN_TEKRAR = { cevre: 3, boy: DUKKAN_SAYISI / 2 };
 const ZEMIN_TEKRAR = { en: 4, boy: DUKKAN_SAYISI };
 
 // Duvara dik düzlem; sol duvar +x'e, sağ duvar -x'e bakar. Doku aynalanmaz:
@@ -122,6 +139,7 @@ export function useCarsiParcasi() {
   const [tavanDokusu, zeminDokusu] = useLoader(TextureLoader, [TAVAN_DOKUSU, ZEMIN_DOKUSU]);
   const dukkanGltflari = useLoader(GLTFLoader, DUKKAN_MODELLERI);
   const modeller = useModeller();
+  const anisotropi = useThree((s) => Math.min(8, s.gl.capabilities.getMaxAnisotropy()));
 
   return useMemo(() => {
     const parca = new Group();
@@ -151,29 +169,30 @@ export function useCarsiParcasi() {
       }
     }
 
-    // Dükkân üstü: taş duvar kemer başına kadar.
+    // Dükkân üstü: taş duvar kemer başına kadar. Zemin dokusu (aynı resim, ayrı tekrar) taş örgü olur;
+    // karo ~2,3 m, boydaki tekrar tam sayı: parçalar uç uca dikişsiz.
     const ustYuk = kemerBasi - dukkanYuk;
+    const tasDokusu = zeminDokusu.clone();
+    tasDokusu.colorSpace = SRGBColorSpace;
+    tasDokusu.wrapS = tasDokusu.wrapT = RepeatWrapping;
+    tasDokusu.repeat.set(DUKKAN_SAYISI, ustYuk / dukkanGen);
+    tasDokusu.needsUpdate = true;
     ekle(
       [true, false].map((sol) => duvarDuzlemi(PARCA_UZUNLUGU, ustYuk, sol, dukkanYuk + ustYuk / 2, 0)),
-      new MeshBasicMaterial({ color: TAS }),
+      new MeshBasicMaterial({ map: tasDokusu, color: TAS_TONU }),
     );
 
     // Dükkân önü süsleri: sol duvarda modelin ön yüzü (+z) +x'e, sağda -x'e döner.
-    for (let i = 0; i < DUKKAN_SAYISI; i++) {
+    for (const sus of SUSLER) {
+      const { sol, i } = sus;
+      const dukkan = sol ? i % 4 : (i + 2) % 4;
       const solZ = PARCA_UZUNLUGU / 2 - (i + 0.5) * dukkanGen;
-      for (const [sol, dukkan, z] of [
-        [true, i % 4, solZ],
-        [false, (i + 2) % 4, -solZ],
-      ] as const) {
-        const sus = SUSLER[dukkan];
-        if (!sus) continue;
-        const model = modeller[sus.model].clone();
-        const derinlik = model.geometry.boundingBox!.max.z * 2 * sus.olcek;
-        model.scale.setScalar(sus.olcek);
-        model.rotation.y = sol ? Math.PI / 2 : -Math.PI / 2;
-        model.position.set((sol ? -1 : 1) * (duvarX - DUKKAN_3D[dukkan].yerTasma - derinlik / 2), 0, z);
-        parca.add(model);
-      }
+      const model = modeller[sus.model].clone();
+      const derinlik = model.geometry.boundingBox!.max.z * 2 * sus.olcek;
+      model.scale.setScalar(sus.olcek);
+      model.rotation.y = sol ? Math.PI / 2 : -Math.PI / 2;
+      model.position.set((sol ? -1 : 1) * (duvarX - DUKKAN_3D[dukkan].yerTasma - derinlik / 2), 0, sol ? solZ : -solZ);
+      parca.add(model);
     }
 
     // Duvar lambalarının haleleri: dükkân i'nin ileri kenarındaki sütun, dükkân lambacı (3) değilse.
@@ -200,6 +219,7 @@ export function useCarsiParcasi() {
     tavanDokusu.colorSpace = SRGBColorSpace;
     tavanDokusu.wrapS = tavanDokusu.wrapT = RepeatWrapping;
     tavanDokusu.repeat.set(TAVAN_TEKRAR.cevre, TAVAN_TEKRAR.boy);
+    tavanDokusu.anisotropy = zeminDokusu.anisotropy = anisotropi; // eğik bakışta desen bulanmaz
     ekle(
       [new CylinderGeometry(duvarX, duvarX, PARCA_UZUNLUGU, 16, 1, true, Math.PI / 2, Math.PI).rotateX(Math.PI / 2).translate(0, kemerBasi, 0)],
       new MeshBasicMaterial({ map: tavanDokusu, side: BackSide }),
@@ -207,19 +227,13 @@ export function useCarsiParcasi() {
 
     // Kemerler: bloklar çember boyunca sırayla iki renge ayrılır, her renk tek geometri.
     const kemerGeolari: BufferGeometry[][] = KEMER.renkler.map(() => []);
-    const r = duvarX - KEMER.kalinlik / 2; // blok merkezlerinin yarıçapı
-    const blokGen = 2 * duvarX * Math.sin(Math.PI / (2 * KEMER.blok)); // dış kenarda bloklar arası boşluk kalmaz
+    const bloklar = Array.from({ length: KEMER.blok }, (_, b) => kemerBlogu((Math.PI * b) / KEMER.blok, (Math.PI * (b + 1)) / KEMER.blok));
     for (let i = 0; i < DUKKAN_SAYISI; i += KEMER.aralik) {
       const z = PARCA_UZUNLUGU / 2 - i * dukkanGen;
-      for (let b = 0; b < KEMER.blok; b++) {
-        const aci = (Math.PI * (b + 0.5)) / KEMER.blok; // sağ duvardan (0) sola (π)
-        kemerGeolari[b % 2].push(
-          new BoxGeometry(blokGen, KEMER.kalinlik, KEMER.derinlik).rotateZ(aci - Math.PI / 2).translate(r * Math.cos(aci), kemerBasi + r * Math.sin(aci), z),
-        );
-      }
+      bloklar.forEach((blok, b) => kemerGeolari[b % 2].push(blok.clone().translate(0, kemerBasi, z)));
     }
     KEMER.renkler.forEach((renk, i) => ekle(kemerGeolari[i], new MeshLambertMaterial({ color: renk })));
 
     return parca;
-  }, [dokular, tavanDokusu, zeminDokusu, dukkanGltflari, modeller]);
+  }, [dokular, tavanDokusu, zeminDokusu, dukkanGltflari, modeller, anisotropi]);
 }
