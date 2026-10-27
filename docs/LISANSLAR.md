@@ -25,9 +25,9 @@ Projeye giren her dış varlık (model, doku, ses, müzik, font) buraya yazılı
 | assets/models/dukkanlar/dukkan_halici.glb | 3D model | Meshy Pro ile üretildi (Ekim 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
 | assets/models/dukkanlar/dukkan_baharatci.glb | 3D model | Meshy Pro ile üretildi (Ekim 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
 | assets/models/dukkanlar/dukkan_lambaci.glb | 3D model | Meshy Pro ile üretildi (Ekim 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
-| assets/textures/dukkanlar/dukkan_kuyumcu.jpg | Doku | `docs/konsept/dukkanlar.png` → `scripts/dokulari-hazirla.py` ile hazırlandı; görselin kaynağı ❓ | ❓ | ❓ | ❓ |
-| assets/textures/dukkanlar/dukkan_halici.jpg | Doku | `docs/konsept/dukkanlar.png` → `scripts/dokulari-hazirla.py` ile hazırlandı; görselin kaynağı ❓ | ❓ | ❓ | ❓ |
-| assets/textures/dukkanlar/dukkan_baharatci.jpg | Doku | `docs/konsept/dukkanlar.png` → `scripts/dokulari-hazirla.py` ile hazırlandı; görselin kaynağı ❓ | ❓ | ❓ | ❓ |
-| assets/textures/dukkanlar/dukkan_lambaci.jpg | Doku | `docs/konsept/dukkanlar.png` → `scripts/dokulari-hazirla.py` ile hazırlandı; görselin kaynağı ❓ | ❓ | ❓ | ❓ |
-| assets/textures/tavan_iznik.jpg | Doku | `docs/konsept/tavan_iznik.png` → `scripts/dokulari-hazirla.py` ile hazırlandı; görselin kaynağı ❓ | ❓ | ❓ | ❓ |
-| assets/textures/zemin_tas.jpg | Doku | `docs/konsept/zemin_tas.png` → `scripts/dokulari-hazirla.py` ile hazırlandı; görselin kaynağı ❓ | ❓ | ❓ | ❓ |
+| assets/textures/dukkanlar/dukkan_kuyumcu.jpg | Doku | `docs/konsept/dukkanlar.png` → `scripts/dokulari-hazirla.py` ile hazırlandı; görsel yapay zekâ aracıyla üretildi (Ekim 2026) | Yusuf Yalçınkaya (yapay zekâ ile) | Kendi üretimi (yapay zekâ çıktısı) | Hayır |
+| assets/textures/dukkanlar/dukkan_halici.jpg | Doku | `docs/konsept/dukkanlar.png` → `scripts/dokulari-hazirla.py` ile hazırlandı; görsel yapay zekâ aracıyla üretildi (Ekim 2026) | Yusuf Yalçınkaya (yapay zekâ ile) | Kendi üretimi (yapay zekâ çıktısı) | Hayır |
+| assets/textures/dukkanlar/dukkan_baharatci.jpg | Doku | `docs/konsept/dukkanlar.png` → `scripts/dokulari-hazirla.py` ile hazırlandı; görsel yapay zekâ aracıyla üretildi (Ekim 2026) | Yusuf Yalçınkaya (yapay zekâ ile) | Kendi üretimi (yapay zekâ çıktısı) | Hayır |
+| assets/textures/dukkanlar/dukkan_lambaci.jpg | Doku | `docs/konsept/dukkanlar.png` → `scripts/dokulari-hazirla.py` ile hazırlandı; görsel yapay zekâ aracıyla üretildi (Ekim 2026) | Yusuf Yalçınkaya (yapay zekâ ile) | Kendi üretimi (yapay zekâ çıktısı) | Hayır |
+| assets/textures/tavan_iznik.jpg | Doku | `docs/konsept/tavan_iznik.png` → `scripts/dokulari-hazirla.py` ile hazırlandı; görsel yapay zekâ aracıyla üretildi (Ekim 2026) | Yusuf Yalçınkaya (yapay zekâ ile) | Kendi üretimi (yapay zekâ çıktısı) | Hayır |
+| assets/textures/zemin_tas.jpg | Doku | `docs/konsept/zemin_tas.png` → `scripts/dokulari-hazirla.py` ile hazırlandı; görsel yapay zekâ aracıyla üretildi (Ekim 2026) | Yusuf Yalçınkaya (yapay zekâ ile) | Kendi üretimi (yapay zekâ çıktısı) | Hayır |
