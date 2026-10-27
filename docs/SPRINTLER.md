@@ -10,7 +10,7 @@ Her sprintin görevleri kendi dosyasında: `docs/sprintler/sprint-N.md`
 | 2 | Sonsuz yol, zıplama, eğilme | 28 Eki – 3 Kas | ✅ Tamamlandı (bitiş: 2026-10-21) |
 | 3 | Engeller, çarpışma, oyun bitti | 4 – 10 Kas | ✅ Tamamlandı (bitiş: 2026-10-21) |
 | 4 | Altın, skor, rekor, kovalayan mantığı | 11 – 17 Kas | ✅ Tamamlandı (bitiş: 2026-10-21) |
-| 5 | Kapalıçarşı sahnesi (görsel kimlik) | 18 – 24 Kas | 🔄 Devam ediyor |
+| 5 | Kapalıçarşı sahnesi (görsel kimlik) | 18 – 24 Kas | ✅ Tamamlandı (bitiş: 2026-10-27) |
 | 6 | Karakterler ve animasyonlar | 25 Kas – 1 Ara | ⏳ Bekliyor |
 | 7 | Güçlendirmeler, ses, titreşim | 2 – 8 Ara | ⏳ Bekliyor |
 | 8 | Menü, cila, performans, dağıtım | 9 – 15 Ara | ⏳ Bekliyor |

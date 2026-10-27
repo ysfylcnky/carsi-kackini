@@ -61,9 +61,9 @@
 
 ## Bitti sayılır
 
-- [ ] Ekran görüntüsüne bakan "bu Kapalıçarşı" diyor.
-- [ ] Orta Android'de ~60 FPS hedef, en az 30.
-- [ ] Ekranda ~100-150 bin üçgen.
-- [ ] `docs/LISANSLAR.md` güncel.
+- [~] Ekran görüntüsüne bakan "bu Kapalıçarşı" diyor. (kısmen: LOD geçişi ve gergi çubuğu Sonraya)
+- [~] Orta Android'de ~60 FPS hedef, en az 30. (iPhone'da 60; Android test edilmedi)
+- [x] Ekranda ~100-150 bin üçgen. (~130k)
+- [x] `docs/LISANSLAR.md` güncel.
 
 **Telefonda test:** Aynı telefonda Sprint 4 ile FPS karşılaştır.
