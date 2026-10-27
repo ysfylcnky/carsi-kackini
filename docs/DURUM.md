@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | Son tamamlanan sprint | 5 — Kapalıçarşı sahnesi (görsel kimlik) |
-| Aktif sprint | — |
+| Aktif sprint | Sprint 6 (başlangıç: 2026-10-27) |
 | Sıradaki | Sprint 6 — Karakterler ve animasyonlar |
 | Son güncelleme | 2026-10-27 |
 
