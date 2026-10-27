@@ -11,7 +11,7 @@ import type { Kosu } from './Yol';
 const OLCEK = KARAKTER.halici / KARAKTER.modelBoyu;
 
 // Halıcı amca. Sürtünmeden sonra `kosu.kovalama` süresince oyuncunun hemen arkasına gelir;
-// süre bitince kameranın arkasına çekilir.
+// süre bitince yavaşça geri düşer ve kameranın arkasında kaybolur.
 export function Kovalayan({ kosu, oyuncu }: { kosu: RefObject<Kosu>; oyuncu: RefObject<Mesh> }) {
   const govde = useRef<Group>(null!);
   const { model, mixer, eylem } = useKarakter('halici');
@@ -29,7 +29,8 @@ export function Kovalayan({ kosu, oyuncu }: { kosu: RefObject<Kosu>; oyuncu: Ref
 
     const p = govde.current.position;
     const oran = 1 - Math.exp(-KOVALAYAN.takipHizi * dt);
-    p.z += ((k.kovalama > 0 ? KOVALAYAN.yakinZ : KOVALAYAN.uzakZ) - p.z) * oran;
+    if (k.kovalama > 0) p.z += (KOVALAYAN.yakinZ - p.z) * oran;
+    else p.z = Math.min(KOVALAYAN.uzakZ, p.z + KOVALAYAN.geriKalma * dt);
     p.x += (oyuncu.current.position.x - p.x) * oran;
     golge.position.set(p.x, 0.02, p.z);
 

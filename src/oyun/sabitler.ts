@@ -101,6 +101,7 @@ export const KOVALAYAN = {
   yakinZ: 2.5, // m; peşindeyken oyuncunun bu kadar arkasında
   uzakZ: 12, // m; peşinde değilken kameranın arkasında, görünmez
   takipHizi: 3,
+  geriKalma: 2, // m/sn; peşinden vazgeçince oyuncudan bu hızla geri düşer (yakın → kamera arkası ~2 sn)
 };
 
 export const ALTIN = {
