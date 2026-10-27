@@ -107,6 +107,13 @@ function duvarDuzlemi(gen: number, yuk: number, sol: boolean, y: number, z: numb
   return new PlaneGeometry(gen, yuk).rotateY(sol ? Math.PI / 2 : -Math.PI / 2).translate(sol ? -duvarX : duvarX, y, z);
 }
 
+// Doku tekrarını geometriye işler: aynı dokuyu farklı tekrarla kullanan yüzeyler için.
+function uvOlcekle(geo: PlaneGeometry, u: number, v: number) {
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * u, uv.getY(i) * v);
+  return geo;
+}
+
 // 3D dükkân: model sol duvara oturur (ön yüz +x), dükkân yuvasına (2,3 × 4 m) sığacak kadar ölçeklenir:
 // genişliği farklı modeller de yan yana boşluksuz, çakışmasız dizilir. Sağ duvarda LOD 180° döner.
 // Vitrinde toplamalı (additive) yarı saydam hale: gerçek ışık yok, sadece renk eklenir.
@@ -169,17 +176,20 @@ export function useCarsiParcasi() {
       }
     }
 
-    // Dükkân üstü: taş duvar kemer başına kadar. Zemin dokusu (aynı resim, ayrı tekrar) taş örgü olur;
+    // Dükkân üstü: taş duvar kemer başına kadar. Zemin dokusunun kendisi taş örgü olur;
     // karo ~2,3 m, boydaki tekrar tam sayı: parçalar uç uca dikişsiz.
+    // Doku kopyalanmaz (clone telefonda siyah çıkıyor, zemini de bozuyordu): duvarın tekrarı,
+    // zeminin tekrarına bölünerek UV'ye yazılır.
     const ustYuk = kemerBasi - dukkanYuk;
-    const tasDokusu = zeminDokusu.clone();
-    tasDokusu.colorSpace = SRGBColorSpace;
-    tasDokusu.wrapS = tasDokusu.wrapT = RepeatWrapping;
-    tasDokusu.repeat.set(DUKKAN_SAYISI, ustYuk / dukkanGen);
-    tasDokusu.needsUpdate = true;
     ekle(
-      [true, false].map((sol) => duvarDuzlemi(PARCA_UZUNLUGU, ustYuk, sol, dukkanYuk + ustYuk / 2, 0)),
-      new MeshBasicMaterial({ map: tasDokusu, color: TAS_TONU }),
+      [true, false].map((sol) =>
+        uvOlcekle(
+          duvarDuzlemi(PARCA_UZUNLUGU, ustYuk, sol, dukkanYuk + ustYuk / 2, 0),
+          DUKKAN_SAYISI / ZEMIN_TEKRAR.en,
+          ustYuk / dukkanGen / ZEMIN_TEKRAR.boy,
+        ),
+      ),
+      new MeshBasicMaterial({ map: zeminDokusu, color: TAS_TONU }),
     );
 
     // Dükkân önü süsleri: sol duvarda modelin ön yüzü (+z) +x'e, sağda -x'e döner.
