@@ -10,6 +10,7 @@ import { CANTA, GOLGE } from './sabitler';
 const DOSYALAR = {
   turist: require('../../assets/models/turist/turist.glb'),
   canta: require('../../assets/models/turist/canta.glb'),
+  halici: require('../../assets/models/halici/halici.glb'),
 };
 /* eslint-enable @typescript-eslint/no-require-imports */
 
@@ -35,7 +36,7 @@ export function golgeOlustur() {
 // Meshy karakteri: iskeletli (Mixamo kemik adları) tek mesh, yüzü +z'ye bakar, boyu 1,7 m.
 // useLoader dosyayı önbellekte tutar: tekrar oyna'da aynı sahne kullanılır, hazırlık bir kez yapılır;
 // mixer her kurulumda yenilenir. Klipler `eylem`de adıyla (kosma, ziplama, ...) durur.
-export function useKarakter(ad: 'turist'): Karakter {
+export function useKarakter(ad: 'turist' | 'halici'): Karakter {
   const [gltf, cantaGltf] = useLoader(GLTFLoader, ad === 'turist' ? [DOSYALAR.turist, DOSYALAR.canta] : [DOSYALAR[ad]]);
 
   return useMemo(() => {

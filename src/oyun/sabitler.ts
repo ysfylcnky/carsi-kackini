@@ -19,7 +19,7 @@ export const EGILME = { sure: 0.8, boy: 0.5, bekleme: 0.3 };
 
 // Meshy karakterleri 1,7 m boyunda gelir; oyunda bu boylara ölçeklenir.
 // Çarpışma kutusu ayrı (1 m küp), görünüş ona uymak zorunda değil.
-export const KARAKTER = { modelBoyu: 1.7, turist: 1.5 };
+export const KARAKTER = { modelBoyu: 1.7, turist: 1.5, halici: 1.6 };
 // Sırt çantası turist modelinin biriminde (m, ölçeklenmeden önce): boyu ve sırttaki yeri.
 export const CANTA = { olcek: 0.7, y: 0.95, z: -0.34 };
 export const GOLGE = { boy: 0.9, opaklik: 0.45 }; // m; karakterin altındaki yumuşak koyu leke
@@ -37,6 +37,8 @@ export const ANIM = {
   // Koşma klibinin oynama hızı (1 = Meshy'deki hız); yol hızıyla birlikte artar.
   // Ayağı zemine tam yapıştırmak 3,4×–8,5× isterdi (kısa bacak); o kadarı gülünç duruyor.
   kosmaOrani: { ilk: 1.5, son: 2.2 },
+  // Halıcının klibinde adımlar kısa: turistle aynı hızda koşuyor görünsün diye daha hızlı oynar.
+  haliciKosmaOrani: { ilk: 2, son: 2.8 },
 };
 
 // Sürtünmede gövdenin sendelemesi (kodla, klibin üstüne). rad; hiz: yalpalama sıklığı.
@@ -99,7 +101,6 @@ export const KOVALAYAN = {
   yakinZ: 2.5, // m; peşindeyken oyuncunun bu kadar arkasında
   uzakZ: 12, // m; peşinde değilken kameranın arkasında, görünmez
   takipHizi: 3,
-  boy: 1.6,
 };
 
 export const ALTIN = {
@@ -138,5 +139,4 @@ export const RENKLER = {
   sis: '#B9763F', // sıcak turuncu; arka plan da bu renk, koridorun ucu sise karışır
   cizgi: '#1F6FA8', // çini mavisi
   altin: '#E3B23C',
-  kovalayan: '#2E5E3A', // halıcının yeşil yeleği
 };
