@@ -12,7 +12,7 @@ Her sprintin görevleri kendi dosyasında: `docs/sprintler/sprint-N.md`
 | 4 | Altın, skor, rekor, kovalayan mantığı | 11 – 17 Kas | ✅ Tamamlandı (bitiş: 2026-10-21) |
 | 5 | Kapalıçarşı sahnesi (görsel kimlik) | 18 – 24 Kas | ✅ Tamamlandı (bitiş: 2026-10-27) |
 | 6 | Karakterler ve animasyonlar | 25 Kas – 1 Ara | ✅ Tamamlandı (bitiş: 2026-10-28) |
-| 7 | Güçlendirmeler, ses, titreşim | 2 – 8 Ara | 🔄 Devam ediyor |
+| 7 | Güçlendirmeler, ses, titreşim | 2 – 8 Ara | ✅ Tamamlandı (bitiş: 2026-10-29) |
 | 8 | Menü, cila, performans, dağıtım | 9 – 15 Ara | ⏳ Bekliyor |
 
 > Teslim tarihi daha erkense Sprint 7 ve 8 birleştirilir; "Kesilebilir" görevler çıkarılır.

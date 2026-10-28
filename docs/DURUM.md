@@ -6,41 +6,45 @@
 
 | | |
 |---|---|
-| Son tamamlanan sprint | 6 — Karakterler ve animasyonlar |
-| Aktif sprint | Sprint 7 (başlangıç: 2026-10-28) |
-| Sıradaki | Sprint 7 — Güçlendirmeler, ses, titreşim |
-| Son güncelleme | 2026-10-28 |
+| Son tamamlanan sprint | 7 — Güçlendirmeler, ses, titreşim |
+| Aktif sprint | — |
+| Sıradaki | Sprint 8 — Menü, cila, performans, dağıtım |
+| Son güncelleme | 2026-10-29 |
 
 ## Oyunda şu an neler çalışıyor (en fazla 8 madde)
 
-- Ekranlar: geçici menü (rekor + toplam altın, "Oyna") → oyun; ⏸/"Devam" perdesi; yakalanma sahnesi → "Halıyı aldın! 🧞" perdesi (skor, mesafe, altın, rekor, "Yeni rekor!", Tekrar oyna, Ana menü).
-- Çarşı: 4 dükkân 32 m'ye kadar 3D Meshy modeli, uzakta 2D doku (LOD); üstte taş örgü, İznik çinili tonoz, taş kemerler, taş zemin, dükkân önü süsleri. Sıcak turuncu sis, lamba haleleri. iPhone'da 60 FPS, ~170k üçgen.
-- Turist (oyuncu): Meshy rig'li model + sırt çantası, mavi şort, ayak altı gölge. Klipler: koşma (yol hızıyla hızlanır), zıplama, kayma, düşme; sendeleme kodla. 0,12 sn geçişler.
-- Hareket: 3 şerit, zıplama (2 m / 0,7 sn), kayma (0,8 sn, ardından 0,3 sn bekleme), havada aşağı → hızlı iniş. Hız 10 → 25 m/sn.
-- Engeller: alçak (çuval / halı → zıpla), lamba (zincirle gergiye asılı → eğil), tam boy (hâlâ mor kutu). Altınlar: sikke, 5'li sıra ya da zıplama yayı. Skor = metre + altın × 10.
-- Halıcı amca: yandan sürtünmede 5 sn arkada koşar (koşma klibi), sonra yavaşça geri düşer; alçak engelin üstünden zıplar, lambanın altından eğilir (kodla). Bu sürede ikinci sürtünme ya da önden çarpma → yakalanma.
-- Yakalanma sahnesi: dünya durur, turist düşer, halıcı koşup yetişir ve sevinir, kamera arkadan yana döner (~3 sn), sonra sonuç perdesi.
-- Rekor ve toplam altın AsyncStorage'da (`kayit`); geliştirme modunda HUD'da FPS / üçgen sayacı.
+- Ekranlar: geçici menü (rekor + toplam altın, "Oyna", "Ayarlar") → oyun; ⏸/"Devam"; yakalanma sahnesi → "Halıyı aldın! 🧞" perdesi. Ayarlar: müzik / efekt / titreşim aç-kapa, kalıcı.
+- Çarşı: 4 dükkân yakında 3D, uzakta 2D doku (LOD); çinili tonoz, taş kemer ve zemin, pirinç şerit çizgileri, turuncu sis. iPhone'da 60 FPS, ~190k üçgen.
+- Turist (oyuncu) ve halıcı: Meshy rig'li modeller, klipler (koşma, zıplama, kayma, düşme, bekleme), kodla sendeleme ve uçan halıda denge.
+- Hareket: 3 şerit, zıplama (2 m / 0,7 sn), art arda kayma (0,8 sn), havada aşağı → hızlı iniş. Hız 10 → 25 m/sn.
+- Engeller: alçak (çuval / halı), lamba (eğil), tam boy animasyonlu insanlar (çaycı yürür, hamal, 3 turist, flaş). Çarpınca tepki + kısa çığlık. Altın sırası / yayı. Skor = metre + altın × 10.
+- Güçlendirmeler (yolda tek tek, 250–450 m arayla): 🧿 nazar bir çarpmayı affeder (engel patlar), 🍬 lokum 15 sn mıknatıs, 🧞 uçan halı 15 sn havada + altın yağmuru. HUD'da süre çubuğu; sonda yanıp söner.
+- Halıcı: yandan sürtünmede 5 sn kovalar, insanlardan kaçar; ikinci sürtünme / önden çarpma → yakalanma sahnesi.
+- Ses ve titreşim: efektler, menü ve oyun müziği (hızla hızlanır), expo-haptics. Sessiz anahtarına uyar. Rekor, toplam altın, ayarlar AsyncStorage'da.
 
 ## Önemli teknik kararlar (en fazla 8 madde)
 
-- **Expo SDK 58** (telefondaki Expo Go ile aynı), paketler `npx expo install` ile. **three `~0.185.1`'de sabit** (0.186 RN'de çöküyor).
-- Ayar sayıları `src/oyun/sabitler.ts`'te; zorlukla değişenler `{ ilk, son }` + `zorlukla(d, hiz)`. Karakter / animasyon ayarları `KARAKTER`, `ANIM`, `SENDELEME`, `HALICI_ENGEL`, `YAKALANMA`.
-- zustand durumları: `menu | oynuyor | durdu | yakalandi | bitti`. `bitir()` sonuçları yazar ve `yakalandi` yapar; Kovalayan sahne bitince `sonucuGoster()` çağırır. `useFrame`'de `getState().durum` okunur.
-- Kare başı değişenler ref'te (`girdi`, `kosu`). Tekrar oyna: `<group key={tur}>` oyun nesnelerini yeniden kurar.
-- Karakterler (`karakterler.ts` → `useKarakter`): useLoader önbelleği, sahne bir kez hazırlanır (ışıksız malzeme, çanta), mixer her kurulumda yeni. Model görünüş, çarpışma oyuncuda görünmez 1 m küp. Kemik adlarında `:` yok (`mixamorigHips`). Model +z'ye bakar → `rotation-y = π`.
-- Klipte kalça yere inerse (`ANIM.kalcaPayi`) model kaldırılır. Meshy klibi yoksa hareket kodla kemiğe eklenir (`mixer.update`'ten sonra `rotateX`).
-- **Doku kopyalama (`texture.clone()`) yok:** R3F native'de kopya siyah çıkıyor; farklı tekrar gerekiyorsa UV ölçeklenir (`uvOlcekle`).
-- Havuzlar: gizli mesh boş sayılır; engel tipi `userData.tip`, havuz listesi Sahne'deki `engeller` ref'iyle Kovalayan'a gider.
+- **Expo SDK 58** (Expo Go ile aynı), paketler `npx expo install` ile. **three `~0.185.1`'de sabit** (0.186 RN'de çöküyor).
+- Ayar sayıları `src/oyun/sabitler.ts`'te; zorlukla değişenler `{ ilk, son }` + `zorlukla(d, hiz)`.
+- zustand durumları: `menu | oynuyor | durdu | yakalandi | bitti`. Oyun, Sahne'deki `Hazir` bileşeni (Suspense içi) çağırınca başlar; tekrar oyna `<group key={tur}>` ile yeniden kurar. Kare başı değişenler ref'te (`girdi`, `kosu`; güçler `kosu.guc`, uçuş `kosu.ucus`).
+- Modeller: modül düzeyinde `useLoader.preload` (dizi, `useLoader`'a verilenle aynı olmalı). Işıksız `MeshBasicMaterial`. **`texture.clone()` yok** (R3F native'de siyah); tekrar UV ile.
+- Karakterler: Mixamo kemik adları, model +z'ye bakar. Engel insanları `SkeletonUtils.clone`, her biri kendi mixer'ı; `frustumCulled = false` (uzakta hesaplanan sınır küresi insanı görünmez yapıyordu).
+- R3F native her `gl.render`'da kareyi ekrana gönderir: ısınma için çizme, `gl.compile` + `gl.initTexture` kullan; ekran dışı hedefe çizip dönmek iPhone'da ekranı donduruyor.
+- Ses (`src/ses/ses.ts`): oyun kodu sadece `olay('ad')` der; efekt başına 3 çalar sırayla, `seekTo(0).then(play)`. Müzik durumu store'dan izler; tempo adım adım (iOS'ta `setPlaybackRate` takılır). iOS .ogg çalmaz → wav / mp3.
+- Havuzlar: engel, altın, yol parçası; gizli = boş. Engel tipi `userData.tip`, insan `userData.insan`.
 
 ## Devreden görevler
 
-- Yok
+- Esnaf sesleri: kullanıcının WhatsApp kayıtları ("Abi bi çay iç!" çaycıya yaklaşınca, çarpınca kısa Türkçe tepkiler "Hoop!", "Ayy!").
+- Menü müziğini değiştir (Desert loop ve Fool's Philosophy beğenilmedi).
+- İnsan engel modellerini sadeleştir (`gltf-transform simplify`, kullanıcı izni gerekli) → üçgen ~170k'ya.
+- Telefonda doğrula: sessiz mod + kulaklık; ayarlar uygulama yeniden açılınca korunuyor.
+- expo-doctor: 11 Expo paketinde yama sürümü farkı (`npx expo install --check`).
 
 ## Bilinen hatalar / dikkat (en fazla 5 madde)
 
+- "Oyna"ya basınca sahne kurulurken kısa donma (modeller önceden yüklü, kurulum senkron).
 - 3D dükkân geçişi (LOD) göze batıyor, lamba gergi çubuğu düz siyah → `SPRINTLER.md` "Sonraya".
-- Sprint 5–6 Android'de test edildiği bildirilmedi (sadece iPhone).
-- Yakalanma sahnesinde halıcı, oyuncunun hemen önce atladığı engelin içinde durabilir; tam boy engelden kaçmaz.
+- Sprint 5–7 Android'de test edildiği bildirilmedi (sadece iPhone).
 - Android'de sistem geri hareketi ekran kenarından çalışır; kaydırmalar ortadan başlamalı.
 - Uygulama arka plana gidince otomatik duraklatma yok.
