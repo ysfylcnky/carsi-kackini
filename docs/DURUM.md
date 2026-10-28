@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | Son tamamlanan sprint | 6 — Karakterler ve animasyonlar |
-| Aktif sprint | — |
+| Aktif sprint | Sprint 7 (başlangıç: 2026-10-28) |
 | Sıradaki | Sprint 7 — Güçlendirmeler, ses, titreşim |
 | Son güncelleme | 2026-10-28 |
 
