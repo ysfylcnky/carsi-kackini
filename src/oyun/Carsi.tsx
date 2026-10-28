@@ -23,7 +23,7 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-import { haleDokusu, useModeller } from './modeller';
+import { haleDokusu, modelleriOnYukle, useModeller } from './modeller';
 import { CARSI, ISIK, PARCA_UZUNLUGU, ZEMIN_GENISLIGI } from './sabitler';
 
 const { dukkanGen, dukkanYuk, duvarX, kemerBasi } = CARSI;
@@ -72,6 +72,11 @@ function kemerBlogu(a0: number, a1: number) {
 // Uzun kenar duvar boyunca, 3D dükkânın yerdeki tezgâhının hemen önünde; en derini (çuval, 0,92 m)
 // bile dış şeridin engel kenarına (x = 2,8) varmaz.
 const SUS_MODELLERI = ['hali', 'cuval'] as const;
+// Açılışta hepsi birlikte yüklenmeye başlar; yoksa useCarsiParcasi'ndaki yüklemeler sırayla bekler.
+useLoader.preload(TextureLoader, DUKKAN_DOKULARI);
+useLoader.preload(TextureLoader, [TAVAN_DOKUSU, ZEMIN_DOKUSU]);
+useLoader.preload(GLTFLoader, DUKKAN_MODELLERI);
+modelleriOnYukle(SUS_MODELLERI);
 const SUSLER: { sol: boolean; i: number; model: (typeof SUS_MODELLERI)[number]; olcek: number }[] = [
   { sol: true, i: 1, model: 'hali', olcek: 1.6 },
   { sol: false, i: 4, model: 'cuval', olcek: 1 },

@@ -43,6 +43,13 @@ const ESYALAR = {
   yuk: require('../../assets/models/engeller/hamal_yuk.glb'),
 };
 /* eslint-enable @typescript-eslint/no-require-imports */
+const OYUNCU_DOSYALARI = [DOSYALAR.turist, DOSYALAR.canta];
+const INSAN_ADLARI = Object.keys(INSANLAR) as (keyof typeof INSANLAR)[];
+const INSAN_DOSYALARI = [...INSAN_ADLARI.map((ad) => INSANLAR[ad]), ESYALAR.tepsi, ESYALAR.yuk];
+// Açılışta (menüdeyken) hepsi birlikte yüklenmeye başlar; diziler aşağıdaki useLoader'larla aynı.
+useLoader.preload(GLTFLoader, OYUNCU_DOSYALARI);
+useLoader.preload(GLTFLoader, [DOSYALAR.halici]);
+useLoader.preload(GLTFLoader, INSAN_DOSYALARI);
 
 export type Karakter = { model: Group; mixer: AnimationMixer; eylem: Record<string, AnimationAction> };
 
@@ -67,7 +74,7 @@ export function golgeOlustur() {
 // useLoader dosyayı önbellekte tutar: tekrar oyna'da aynı sahne kullanılır, hazırlık bir kez yapılır;
 // mixer her kurulumda yenilenir. Klipler `eylem`de adıyla (kosma, ziplama, ...) durur.
 export function useKarakter(ad: 'turist' | 'halici'): Karakter {
-  const [gltf, cantaGltf] = useLoader(GLTFLoader, ad === 'turist' ? [DOSYALAR.turist, DOSYALAR.canta] : [DOSYALAR[ad]]);
+  const [gltf, cantaGltf] = useLoader(GLTFLoader, ad === 'turist' ? OYUNCU_DOSYALARI : [DOSYALAR[ad]]);
 
   return useMemo(() => {
     const model = gltf.scene;
@@ -79,7 +86,6 @@ export function useKarakter(ad: 'turist' | 'halici'): Karakter {
 }
 
 export type InsanAdi = keyof typeof INSANLAR;
-const INSAN_ADLARI = Object.keys(INSANLAR) as InsanAdi[];
 // Engel insanı: modelin kopyası (kendi iskeleti), kendi mixer'ı; durus döngüde, tepki bir kez.
 // flas: telefonlu turistlerde flaş parıltısı; t son flaştan beri geçen süre, aralik sonrakine kalan.
 export type Insan = Karakter & {
@@ -94,7 +100,7 @@ const flasDokusu = haleDokusu();
 
 // Her insandan bir kopya (aynı insan yolda iki kez görünmesin). Geometri ve doku paylaşılır, iskelet ayrı.
 export function useInsanlar(): Insan[] {
-  const gltflar = useLoader(GLTFLoader, [...INSAN_ADLARI.map((ad) => INSANLAR[ad]), ESYALAR.tepsi, ESYALAR.yuk]);
+  const gltflar = useLoader(GLTFLoader, INSAN_DOSYALARI);
   return useMemo(() => {
     const [tepsi, yuk] = gltflar.slice(-2).map((g) => g.scene);
     return INSAN_ADLARI.map((ad, i) => {
@@ -105,6 +111,10 @@ export function useInsanlar(): Insan[] {
         esyaBagla(ad, scene, durusKlibi, tepsi, yuk);
       }
       const model = iskeletliKopya(scene) as Group;
+      // three iskeletli modelin sınır küresini ilk görünürlük kontrolünde kemiklerin dünya konumundan
+      // hesaplayıp saklıyor; insan o an uzaktaki engeldeyken küre bir o kadar öteye kayıyor, insan hiç
+      // çizilmiyordu (görünmez engel). Ekranda en fazla birkaç insan var: kontrol kapalı.
+      model.traverse((o) => (o.frustumCulled = false));
       const mixer = new AnimationMixer(model);
       const eylem = Object.fromEntries(animations.map((k) => [k.name, mixer.clipAction(k)]));
       const tepki = eylem.tepki;

@@ -1,5 +1,5 @@
 import { Canvas, useFrame } from '@react-three/fiber/native';
-import { type RefObject, Suspense, useRef } from 'react';
+import { type RefObject, Suspense, useEffect, useRef } from 'react';
 import type { Group, Mesh } from 'three';
 
 import { type AltinKoy, Altinlar } from './Altinlar';
@@ -30,9 +30,16 @@ function Olcum() {
   return null;
 }
 
-type Props = { girdi: RefObject<Girdi>; kosu: RefObject<Kosu>; tur: number };
+// Suspense'in içindeki her şey yüklenip ekrana gelince bir kez çalışır (her turda yeniden).
+function Hazir({ hazir }: { hazir: () => void }) {
+  useEffect(hazir, [hazir]);
+  return null;
+}
 
-export function Sahne({ girdi, kosu, tur }: Props) {
+// hazir: modeller yüklenince çağrılır; oyun (ve oyun müziği) o zaman başlar.
+type Props = { girdi: RefObject<Girdi>; kosu: RefObject<Kosu>; tur: number; hazir: () => void };
+
+export function Sahne({ girdi, kosu, tur, hazir }: Props) {
   const oyuncu = useRef<Mesh>(null!); // Oyuncu hareket ettirir; Engeller, Altinlar, Kovalayan okur
   const altinKoy = useRef<AltinKoy>(() => {}); // Altinlar doldurur, Engeller satır üretince çağırır
   const guc = useRef<GucIslem>({ koy: () => {}, patlat: () => {} }); // Guclendirmeler doldurur, Engeller çağırır
@@ -57,6 +64,7 @@ export function Sahne({ girdi, kosu, tur }: Props) {
           <Engeller kosu={kosu} girdi={girdi} oyuncu={oyuncu} altinKoy={altinKoy} guc={guc} liste={engeller} />
           <Oyuncu girdi={girdi} kosu={kosu} kup={oyuncu} />
           <Kovalayan kosu={kosu} oyuncu={oyuncu} engeller={engeller} />
+          <Hazir hazir={hazir} />
         </group>
       </Suspense>
     </Canvas>

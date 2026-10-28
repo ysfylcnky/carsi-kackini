@@ -8,6 +8,7 @@ import type { Girdi } from '@/oyun/Oyuncu';
 import { Sahne } from '@/oyun/Sahne';
 import { KAYDIRMA_ESIGI, ORTA_SERIT, SERITLER } from '@/oyun/sabitler';
 import { yeniKosu } from '@/oyun/Yol';
+import { muzikTemposu } from '@/ses/ses';
 import { HUD } from '@/ui/HUD';
 import { useOyun } from '@/store/oyun';
 
@@ -15,11 +16,8 @@ export default function Oyun() {
   const durum = useOyun((s) => s.durum);
   const kenar = useSafeAreaInsets();
 
-  // Ekran açılınca oyun başlar, kapanınca menü durumuna döner.
-  useEffect(() => {
-    useOyun.getState().basla();
-    return () => useOyun.getState().menuyeDon();
-  }, []);
+  // Oyun, sahne yüklenince başlar (Sahne → hazir); ekran kapanınca menü durumuna döner.
+  useEffect(() => () => useOyun.getState().menuyeDon(), []);
 
   // Girdi ve koşu ref'te: değişince React yeniden çizmez, useFrame okur.
   const girdi = useRef<Girdi>({ serit: ORTA_SERIT, zipla: false, egil: false });
@@ -34,9 +32,16 @@ export default function Oyun() {
   function tekrarOyna() {
     girdi.current = { serit: ORTA_SERIT, zipla: false, egil: false };
     kosu.current = yeniKosu();
+    // Oyun, yeni sahne kurulunca başlar (Sahne → hazir); eski sahnedeki çarpılan engel bir kare daha
+    // "oynuyor"da çalışıp oyunu yeniden bitirmesin.
     setTur((t) => t + 1);
-    useOyun.getState().basla();
   }
+
+  // Müzik yol hızıyla hızlanır; saniyede bir yeter. Ref effect içinde, her seferinde yeniden okunur.
+  useEffect(() => {
+    const id = setInterval(() => muzikTemposu(kosu.current.hiz), 1000);
+    return () => clearInterval(id);
+  }, [kosu]);
 
   // Her dokunuşta bir kez tetiklenir: parmak herhangi bir yönde eşiği geçtiği ilk
   // anda baskın eksen yönü belirler: yatay = bir şerit, yukarı = zıpla, aşağı = eğil.
@@ -76,7 +81,7 @@ export default function Oyun() {
     <View style={{ flex: 1 }}>
       {/* iOS'ta sağa kaydırma "geri" sayılmasın, kaydırmalar oyuna kalsın */}
       <Stack.Screen options={{ gestureEnabled: false }} />
-      <Sahne girdi={girdi} kosu={kosu} tur={tur} />
+      <Sahne girdi={girdi} kosu={kosu} tur={tur} hazir={useOyun.getState().basla} />
       {/* Dokunuşları Canvas yerine üstteki şeffaf katman yakalar */}
       <GestureDetector gesture={kaydirma}>
         <View style={StyleSheet.absoluteFill} />

@@ -14,7 +14,7 @@ const DOSYALAR = {
 };
 /* eslint-enable @typescript-eslint/no-require-imports */
 export type ModelAdi = keyof typeof DOSYALAR;
-type Model = Mesh<BufferGeometry, MeshBasicMaterial>;
+export type Model = Mesh<BufferGeometry, MeshBasicMaterial>;
 
 // Hareketsiz eşya modelleri (Meshy, tek mesh, ışık dokuya pişmiş). Ölçü model biriminde (m) kalır;
 // kullanan yer kendi ölçeğini verir. Taban y = 0'a oturur, x / z'de ortalanır.
@@ -40,6 +40,15 @@ export function useModeller<A extends ModelAdi>(adlar: readonly A[]): Record<A, 
         }),
       ) as Record<A, Model>,
     [gltflar, adlar],
+  );
+}
+
+// Uygulama açılınca (modül yüklenirken) çağrılır: modeller menüdeyken, hepsi aynı anda yüklenir.
+// Dizi, aynı modeller için useModeller'a verilenle aynı olmalı (önbellek anahtarı).
+export function modelleriOnYukle(adlar: readonly ModelAdi[]) {
+  useLoader.preload(
+    GLTFLoader,
+    adlar.map((ad) => DOSYALAR[ad]),
   );
 }
 
