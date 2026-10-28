@@ -17,6 +17,9 @@ export default function AnaMenu() {
       <Pressable style={stiller.buton} onPress={() => router.push('/oyun')}>
         <Text style={stiller.butonYazi}>Oyna</Text>
       </Pressable>
+      <Pressable style={[stiller.buton, stiller.ikincilButon]} onPress={() => router.push('/ayarlar')}>
+        <Text style={stiller.butonYazi}>Ayarlar</Text>
+      </Pressable>
     </View>
   );
 }
@@ -27,4 +30,5 @@ const stiller = StyleSheet.create({
   bilgi: { fontSize: 18, color: '#E8D9B5' },
   buton: { backgroundColor: '#A8322D', paddingHorizontal: 48, paddingVertical: 16, borderRadius: 12 },
   butonYazi: { fontSize: 24, fontWeight: 'bold', color: '#fff' },
+  ikincilButon: { backgroundColor: '#1F6FA8' },
 });

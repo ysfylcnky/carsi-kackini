@@ -7,6 +7,10 @@ import { skorHesapla } from '@/oyun/sabitler';
 export type Durum = 'menu' | 'oynuyor' | 'durdu' | 'yakalandi' | 'bitti';
 
 const KAYIT_ANAHTARI = 'kayit'; // AsyncStorage'da { rekor, toplamAltin } JSON'u
+const AYAR_ANAHTARI = 'ayarlar'; // AsyncStorage'da Ayarlar JSON'u
+
+export type Ayarlar = { muzik: boolean; efekt: boolean; titresim: boolean };
+const VARSAYILAN_AYARLAR: Ayarlar = { muzik: true, efekt: true, titresim: true };
 
 // Sadece seyrek değişen oyun durumu burada. Kare başı değişen hız ve mesafe
 // React'i tetiklemesin diye oyun ekranındaki `kosu` ref'inde tutulur;
@@ -19,7 +23,9 @@ type OyunStore = {
   yeniRekor: boolean; // son oyun rekoru geçti mi
   rekor: number; // kalıcı
   toplamAltin: number; // kalıcı, ileride dükkânda harcanacak
+  ayarlar: Ayarlar; // kalıcı
   yukle: () => Promise<void>;
+  ayarDegistir: (ad: keyof Ayarlar) => void;
   basla: () => void;
   durdur: () => void;
   devam: () => void;
@@ -36,12 +42,23 @@ export const useOyun = create<OyunStore>((set, get) => ({
   yeniRekor: false,
   rekor: 0,
   toplamAltin: 0,
-  // Uygulama açılınca bir kez çağrılır. Kayıt yoksa ya da bozuksa sıfırdan başlanır.
+  ayarlar: VARSAYILAN_AYARLAR,
+  // Uygulama açılınca bir kez çağrılır. Kayıt yoksa ya da bozuksa sıfırdan / varsayılanla başlanır.
   yukle: async () => {
     try {
       const k = JSON.parse((await AsyncStorage.getItem(KAYIT_ANAHTARI)) ?? '{}');
       set({ rekor: k.rekor ?? 0, toplamAltin: k.toplamAltin ?? 0 });
     } catch {}
+    try {
+      const a = JSON.parse((await AsyncStorage.getItem(AYAR_ANAHTARI)) ?? '{}');
+      set({ ayarlar: { ...VARSAYILAN_AYARLAR, ...a } });
+    } catch {}
+  },
+  // Ayarı açıp kapatır ve hemen kaydeder.
+  ayarDegistir: (ad) => {
+    const ayarlar = { ...get().ayarlar, [ad]: !get().ayarlar[ad] };
+    set({ ayarlar });
+    AsyncStorage.setItem(AYAR_ANAHTARI, JSON.stringify(ayarlar)).catch(() => {});
   },
   basla: () => set({ durum: 'oynuyor' }),
   durdur: () => set({ durum: 'durdu' }),
