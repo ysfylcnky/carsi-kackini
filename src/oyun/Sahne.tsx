@@ -4,6 +4,7 @@ import type { Group, Mesh } from 'three';
 
 import { type AltinKoy, Altinlar } from './Altinlar';
 import { Engeller } from './Engeller';
+import { type GucIslem, Guclendirmeler } from './Guclendirmeler';
 import { Kovalayan } from './Kovalayan';
 import { type Girdi, Oyuncu } from './Oyuncu';
 import { ISIK, KAMERA, RENKLER, SIS } from './sabitler';
@@ -34,6 +35,7 @@ type Props = { girdi: RefObject<Girdi>; kosu: RefObject<Kosu>; tur: number };
 export function Sahne({ girdi, kosu, tur }: Props) {
   const oyuncu = useRef<Mesh>(null!); // Oyuncu hareket ettirir; Engeller, Altinlar, Kovalayan okur
   const altinKoy = useRef<AltinKoy>(() => {}); // Altinlar doldurur, Engeller satır üretince çağırır
+  const guc = useRef<GucIslem>({ koy: () => {}, patlat: () => {} }); // Guclendirmeler doldurur, Engeller çağırır
   const engeller = useRef<Group[]>([]); // Engeller doldurur, Kovalayan okur
 
   // far: sisin bitiminden ötesi zaten görünmez, çizilmez.
@@ -51,7 +53,8 @@ export function Sahne({ girdi, kosu, tur }: Props) {
         <group key={tur}>
           <Yol kosu={kosu} />
           <Altinlar kosu={kosu} oyuncu={oyuncu} koy={altinKoy} />
-          <Engeller kosu={kosu} girdi={girdi} oyuncu={oyuncu} altinKoy={altinKoy} liste={engeller} />
+          <Guclendirmeler kosu={kosu} oyuncu={oyuncu} islem={guc} />
+          <Engeller kosu={kosu} girdi={girdi} oyuncu={oyuncu} altinKoy={altinKoy} guc={guc} liste={engeller} />
           <Oyuncu girdi={girdi} kosu={kosu} kup={oyuncu} />
           <Kovalayan kosu={kosu} oyuncu={oyuncu} engeller={engeller} />
         </group>

@@ -125,6 +125,34 @@ export const ALTIN = {
   kalinlik: 0.05,
 };
 
+// Güçlendirmeler: engel satırının boş şeridinde, aralarında `aralik` metre olacak şekilde çıkar.
+// boy: modelin en uzun kenarı; yukseklik: yerden; arkasında kendi renginde parıltı (hale, m).
+export const GUC = {
+  ilk: 150, // m; ilk güçlendirmenin çıktığı mesafe
+  aralik: { min: 250, max: 450 }, // m
+  boy: 0.7,
+  yukseklik: 0.9,
+  suzulme: { genlik: 0.15, hiz: 3 }, // m, rad/sn; yukarı aşağı süzülür
+  donme: 2, // rad/sn
+  toplamaPayi: 1, // m; oyuncu merkezine x ve y'de bu kadar yakınsa alınır
+  hale: 1.8,
+  renk: { nazar: '#2E86DE', lokum: '#F28AB2', ucan_hali: '#FFD27A' },
+  sure: { lokum: 10, ucan_hali: 6 }, // sn
+};
+// Nazar boncuğu takılıyken oyuncunun çevresinde döner. Bir çarpmayı affedince çarpılan engel patlar:
+// parçalar saçılır (parcaSure sn), parıltı patlama.boy m'ye büyüyüp patlama.sure sn'de söner.
+export const NAZAR = {
+  boy: 0.35, // m
+  yaricap: 0.75, // m; dönme çemberi
+  yukseklik: 0.3, // m; oyuncu merkezinin üstünde
+  donme: 3, // rad/sn
+  parca: 24,
+  parcaBoy: 0.12, // m
+  parcaHizi: 6, // m/sn
+  parcaSure: 0.8,
+  patlama: { boy: 5, sure: 0.4 },
+};
+
 export const ALTIN_PUANI = 10; // skor = metre + altın × bu
 export const skorHesapla = (mesafe: number, altin: number) => Math.floor(mesafe) + altin * ALTIN_PUANI;
 

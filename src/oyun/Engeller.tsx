@@ -7,7 +7,8 @@ import { useOyun } from '@/store/oyun';
 import type { AltinKoy } from './Altinlar';
 import { carpisiyor, yandanMi } from './carpisma';
 import { type Insan, useInsanlar } from './karakterler';
-import { haleDokusu, type ModelAdi, useModeller } from './modeller';
+import type { GucIslem } from './Guclendirmeler';
+import { haleDokusu, useModeller } from './modeller';
 import type { Girdi } from './Oyuncu';
 import {
   ALTIN,
@@ -31,7 +32,9 @@ const TIPLER = Object.keys(ENGEL_TIPLERI) as EngelTipi[];
 const rastgele = (n: number) => Math.floor(Math.random() * n);
 
 // Eşya engellerin olası görünüşleri; engel konunca biri rastgele seçilir. Tam boy engelde insan durur.
-const GORUNUSLER: Record<Exclude<EngelTipi, 'tam'>, ModelAdi[]> = { alcak: ['cuval', 'hali'], lamba: ['lamba'] };
+const ESYALAR = ['cuval', 'hali', 'lamba'] as const;
+type EsyaAdi = (typeof ESYALAR)[number];
+const GORUNUSLER: Record<Exclude<EngelTipi, 'tam'>, EsyaAdi[]> = { alcak: ['cuval', 'hali'], lamba: ['lamba'] };
 // Lamba zincirle, kemer başı yüksekliğinde duvardan duvara uzanan demir gergi çubuğuna asılı (m).
 const ZINCIR = { yaricap: 0.03, renk: '#3A2A1E' };
 const GERGI = { y: CARSI.kemerBasi, yaricap: 0.05 };
@@ -99,14 +102,15 @@ type Props = {
   girdi: RefObject<Girdi>;
   oyuncu: RefObject<Mesh>;
   altinKoy: RefObject<AltinKoy>;
+  guc: RefObject<GucIslem>;
   liste: RefObject<Group[]>;
 };
 
-export function Engeller({ kosu, girdi, oyuncu, altinKoy, liste }: Props) {
+export function Engeller({ kosu, girdi, oyuncu, altinKoy, guc, liste }: Props) {
   // Sonraki satıra kalan mesafe (m). Eksi başlar: ilk satır ilkSatir'da, sonrakiler
   // ilk karelerde normal aralıkla arkasına dizilir (ilk engel için beklenmez).
   const sonrakiSatir = useRef(ENGEL.ilkSatir - ENGEL.cikisUzakligi);
-  const modeller = useModeller();
+  const modeller = useModeller(ESYALAR);
   const insanlar = useInsanlar();
   const { gl, scene, camera } = useThree();
   const kutular = useMemo(() => {
@@ -118,7 +122,7 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy, liste }: Props) {
     return Array.from({ length: ENGEL.havuz }, () => {
       const g = new Group();
       g.visible = false;
-      for (const [tip, adlar] of Object.entries(GORUNUSLER) as [EngelTipi, ModelAdi[]][])
+      for (const [tip, adlar] of Object.entries(GORUNUSLER) as [EngelTipi, EsyaAdi[]][])
         for (const ad of adlar) {
           const gorunus = gorunusKur(tip, ad === 'lamba' ? lamba : modeller[ad], hale);
           gorunus.name = ad;
@@ -257,6 +261,13 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy, liste }: Props) {
       kutu.position.z += ilerle;
       const oncekiZ = kutu.position.z - ilerle;
       if (!kutu.userData.surtuldu && carpisiyor(oyuncu.current, kutu, oncekiZ)) {
+        // Nazar boncuğu her türlü çarpmayı bir kez affeder: engel patlayarak yok olur.
+        if (kosu.current.guc.nazar) {
+          kosu.current.guc.nazar = false;
+          guc.current.patlat(kutu.position);
+          havuzaDondur(kutu);
+          continue;
+        }
         // Önden çarpma ya da halıcı peşindeyken ikinci sürtünme: yakalandın.
         if (!yandanMi(oyuncu.current, kutu, oncekiZ) || kosu.current.kovalama > 0) {
           tepkiVer(kutu);
@@ -276,6 +287,8 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy, liste }: Props) {
       const satir = satirUret(hiz);
       satir.forEach((tip, serit) => tip && engelKoy(tip, serit, z));
       altinDizisiKoy(satir, z, hiz);
+      const bos = satir.indexOf(null);
+      if (bos >= 0) guc.current.koy(bos, z); // sırası geldiyse boş şeride güçlendirme
       sonrakiSatir.current += hiz * zorlukla(ENGEL.satirSuresi, hiz);
     }
   });

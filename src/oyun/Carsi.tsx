@@ -23,7 +23,7 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-import { haleDokusu, type ModelAdi, useModeller } from './modeller';
+import { haleDokusu, useModeller } from './modeller';
 import { CARSI, ISIK, PARCA_UZUNLUGU, ZEMIN_GENISLIGI } from './sabitler';
 
 const { dukkanGen, dukkanYuk, duvarX, kemerBasi } = CARSI;
@@ -71,7 +71,8 @@ function kemerBlogu(a0: number, a1: number) {
 // i = parçadaki dükkân sırası; sol 1 = halıcı, sağ 4 = baharatçı ((4 + 2) % 4).
 // Uzun kenar duvar boyunca, 3D dükkânın yerdeki tezgâhının hemen önünde; en derini (çuval, 0,92 m)
 // bile dış şeridin engel kenarına (x = 2,8) varmaz.
-const SUSLER: { sol: boolean; i: number; model: ModelAdi; olcek: number }[] = [
+const SUS_MODELLERI = ['hali', 'cuval'] as const;
+const SUSLER: { sol: boolean; i: number; model: (typeof SUS_MODELLERI)[number]; olcek: number }[] = [
   { sol: true, i: 1, model: 'hali', olcek: 1.6 },
   { sol: false, i: 4, model: 'cuval', olcek: 1 },
 ];
@@ -145,7 +146,7 @@ export function useCarsiParcasi() {
   const dokular = useLoader(TextureLoader, DUKKAN_DOKULARI);
   const [tavanDokusu, zeminDokusu] = useLoader(TextureLoader, [TAVAN_DOKUSU, ZEMIN_DOKUSU]);
   const dukkanGltflari = useLoader(GLTFLoader, DUKKAN_MODELLERI);
-  const modeller = useModeller();
+  const modeller = useModeller(SUS_MODELLERI);
   const anisotropi = useThree((s) => Math.min(8, s.gl.capabilities.getMaxAnisotropy()));
 
   return useMemo(() => {

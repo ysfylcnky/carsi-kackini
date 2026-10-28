@@ -15,8 +15,21 @@ const ARKA_SINIR = 10 + PARCA_UZUNLUGU / 2; // parçanın merkezi buradan geçin
 
 // Kare başı değişen koşu bilgisi; React'e değil ref'e yazılır.
 // kovalama: halıcının peşinde kalacağı süre (sn), 0 = peşinde değil.
-export type Kosu = { hiz: number; mesafe: number; altin: number; kovalama: number };
-export const yeniKosu = (): Kosu => ({ hiz: KOSU.baslangicHizi, mesafe: 0, altin: 0, kovalama: 0 });
+// guc: güçlendirmeler; lokum ve uçan halı kalan süre (sn, 0 = yok), nazar bir çarpmaya kadar sürer.
+export type Kosu = {
+  hiz: number;
+  mesafe: number;
+  altin: number;
+  kovalama: number;
+  guc: { lokum: number; ucan_hali: number; nazar: boolean };
+};
+export const yeniKosu = (): Kosu => ({
+  hiz: KOSU.baslangicHizi,
+  mesafe: 0,
+  altin: 0,
+  kovalama: 0,
+  guc: { lokum: 0, ucan_hali: 0, nazar: false },
+});
 
 // Nesne havuzu: sabit sayıda yol parçası. Her kare hepsi oyuncuya doğru kayar;
 // kameranın arkasına geçen parça yeni oluşturulmaz, dizinin en önüne taşınır.

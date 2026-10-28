@@ -8,25 +8,28 @@ const DOSYALAR = {
   cuval: require('../../assets/models/engeller/cuval.glb'),
   hali: require('../../assets/models/engeller/hali.glb'),
   lamba: require('../../assets/models/engeller/lamba.glb'),
+  nazar: require('../../assets/models/guclendirmeler/nazar.glb'),
+  lokum: require('../../assets/models/guclendirmeler/lokum.glb'),
+  ucan_hali: require('../../assets/models/guclendirmeler/ucan_hali.glb'),
 };
 /* eslint-enable @typescript-eslint/no-require-imports */
 export type ModelAdi = keyof typeof DOSYALAR;
-const ADLAR = Object.keys(DOSYALAR) as ModelAdi[];
 type Model = Mesh<BufferGeometry, MeshBasicMaterial>;
 
 // Hareketsiz eşya modelleri (Meshy, tek mesh, ışık dokuya pişmiş). Ölçü model biriminde (m) kalır;
 // kullanan yer kendi ölçeğini verir. Taban y = 0'a oturur, x / z'de ortalanır.
 // Malzeme ışıksız MeshBasicMaterial: pişmiş ışık bozulmaz, telefonda en ucuzu.
-export function useModeller(): Record<ModelAdi, Model> {
+// adlar: istenen modeller; sabit (modül düzeyinde) bir dizi olmalı.
+export function useModeller<A extends ModelAdi>(adlar: readonly A[]): Record<A, Model> {
   const gltflar = useLoader(
     GLTFLoader,
-    ADLAR.map((ad) => DOSYALAR[ad]),
+    adlar.map((ad) => DOSYALAR[ad]),
   );
 
   return useMemo(
     () =>
       Object.fromEntries(
-        ADLAR.map((ad, i) => {
+        adlar.map((ad, i) => {
           const kaynak = gltflar[i].scene.getObjectByProperty('type', 'Mesh') as Mesh;
           const geo = kaynak.geometry.clone();
           geo.computeBoundingBox();
@@ -35,8 +38,8 @@ export function useModeller(): Record<ModelAdi, Model> {
           geo.computeBoundingBox();
           return [ad, new Mesh(geo, new MeshBasicMaterial({ map: (kaynak.material as MeshStandardMaterial).map }))];
         }),
-      ) as Record<ModelAdi, Model>,
-    [gltflar],
+      ) as Record<A, Model>,
+    [gltflar, adlar],
   );
 }
 

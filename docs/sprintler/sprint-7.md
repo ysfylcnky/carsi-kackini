@@ -9,7 +9,7 @@
 
 - [ ] 🧞 Uçan halı: birkaç saniye havada, engellerin üstünden, altın yağmuru.
 - [ ] 🍬 Lokum: altın mıknatısı.
-- [ ] 🧿 Nazar boncuğu: bir çarpmayı affeder, kırılma efekti.
+- [x] 🧿 Nazar boncuğu: bir çarpmayı affeder, kırılma efekti.
 - [ ] Güçlendirme süresi HUD'da görünsün.
 - [ ] Ses efektleri: altın, zıplama, kayma, çarpma, sendeleme, güçlendirme alma.
 - [ ] Müzik: menü ve oyun içi (hız arttıkça tempo hissi).
