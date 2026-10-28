@@ -65,16 +65,25 @@ export const SIS = { yakin: 20, uzak: 70 };
 export const HAVUZA_DONUS = 5; // m; oyuncunun bu kadar arkasına geçen engel / altın havuza döner
 
 // Engellerin çarpışma kutusu (m); alt: kutunun yerden yüksekliği. Model kutuya oranı bozulmadan sığar
-// ve tabanına oturur (Engeller.tsx). Tam boy engel Sprint 6'ya kadar renkli kutu.
+// ve tabanına oturur (Engeller.tsx). Tam boy engelde kutunun içinde animasyonlu bir insan durur.
 export const ENGEL_TIPLERI = {
 // Oyuncu 1 m boyunda, eğilince 0,5 m; zıplama 2 m. Alçak engel 1 m'yi geçerse zıplama zorlaşır;
 // lamba 0,8 m'den aşağı inerse eğilen oyuncu altından geçemez.
   alcak: { gen: 1.9, yuk: 1, der: 1.3, alt: 0 }, // halı rulosu / baharat çuvalı → zıpla
   lamba: { gen: 1.9, yuk: 1.7, der: 0.8, alt: 0.8 }, // sarkan lamba → eğil; zincirle kemer gergisine asılı
-  tam: { gen: 1.6, yuk: 2.5, der: 1, alt: 0 }, // çaycı / hamal / turist → şerit değiştir
+  // Kutu insandan geniş olursa yanından geçerken değmeden sürtünülüyor; 1,6 m fazlaydı.
+  tam: { gen: 1.2, yuk: 2.5, der: 0.8, alt: 0 }, // çaycı / hamal / turist → şerit değiştir
 };
-export const TAM_ENGEL_RENGI = '#5A3A7A';
 export type EngelTipi = keyof typeof ENGEL_TIPLERI;
+
+// Tam boy engel insanları (Meshy, 1,7 m, oyuncuya bakar). Her insandan bir kopya var: yolda aynı insan
+// iki kez görünmez, hepsi yoldaysa tam boy engel konmaz. Hamalın yükü sırt kemiğinin arkasına, çaycının
+// askılı tepsisi sapından eline bağlanır (m). Çaycı oyuncuya doğru yürür (m/sn, yol hızına eklenir).
+export const ENGEL_INSAN = { yukGeri: 0.45, yukYukari: 0.1, tepsiSap: 0.03, cayciYurume: 1.2 };
+// Fotoğrafçı ve selfieci turistin telefonu (kodla kutu, m) ve flaşı: aralik sn'de bir patlar,
+// sure sn'de söner; boy parıltının en büyük hâli (m). Parıltı üstüne geldiği rengi açar (toplamalı karışım).
+export const TELEFON = { en: 0.075, boy: 0.15, kalinlik: 0.012, renk: '#1E1E24' };
+export const FLAS = { aralik: { min: 1.2, max: 3 }, sure: 0.3, boy: 4 };
 
 export const ENGEL = {
   havuz: 24, // ekranda aynı anda olabilecek en fazla engel
@@ -125,6 +134,9 @@ export const HALICI_ENGEL = {
   sure: 0.6, // sn; zıplama / eğilme süresi
   yukseklik: 1.3, // m; zıplamanın tepesi (alçak engel 1 m)
   egilme: 0.7, // rad; bel ve göğüs kemiği ayrı ayrı bu kadar öne bükülür
+  // Tam boy engelden yanındaki şeride kaçar: engel bu kadar saniye uzaktayken başlar; kacisHizi şerit geçiş hızı.
+  kacis: 0.8,
+  kacisHizi: 8,
 };
 
 // Yakalanma sahnesi: turist düşer, halıcı koşup yetişir ve sevinir; kamera arkadan yana döner.

@@ -5,7 +5,7 @@ import type { Group, Mesh, Object3D } from 'three';
 import { useOyun } from '@/store/oyun';
 
 import { golgeOlustur, useKarakter } from './karakterler';
-import { ANIM, type EngelTipi, HALICI_ENGEL, KAMERA, KARAKTER, KOVALAYAN, MAKS_DELTA, YAKALANMA, zorlukla } from './sabitler';
+import { ANIM, type EngelTipi, HALICI_ENGEL, KAMERA, KARAKTER, KOVALAYAN, MAKS_DELTA, SERITLER, YAKALANMA, zorlukla } from './sabitler';
 import type { Kosu } from './Yol';
 
 const OLCEK = KARAKTER.halici / KARAKTER.modelBoyu;
@@ -24,8 +24,26 @@ export function Kovalayan({ kosu, oyuncu, engeller }: Props) {
   const gecis = useRef<{ t: number; tip: EngelTipi }>({ t: -1, tip: 'alcak' }); // engel geçişi; t -1: yok
   const kemikler = useMemo(() => ['mixamorigSpine', 'mixamorigSpine1'].map((ad) => model.getObjectByName(ad)!), [model]);
 
+  // Halıcının gideceği x: oyuncunun şeridi; önünde (ya da tam yanında) tam boy engel varsa ona en
+  // yakın açık şerit. Yakalanma sahnesinde oyuncunun önündeki engeller sayılmaz (halıcı oraya gitmez).
+  function hedefX(p: Object3D['position'], o: Object3D['position'], yakinlik: number, yakalandi: boolean) {
+    const acik = (x: number) => {
+      for (const kutu of engeller.current) {
+        if (!kutu.visible || kutu.userData.tip !== 'tam' || (yakalandi && kutu.position.z < o.z)) continue;
+        const fark = p.z - kutu.position.z; // artı: engel önünde
+        const yolda = fark > -kutu.scale.z && fark < yakinlik * HALICI_ENGEL.kacis;
+        if (yolda && Math.abs(kutu.position.x - x) < (kutu.scale.x + 1) / 2) return false;
+      }
+      return true;
+    };
+    if (acik(o.x)) return o.x;
+    let enIyi = o.x;
+    for (const s of SERITLER) if (acik(s) && (enIyi === o.x || Math.abs(s - o.x) < Math.abs(enIyi - o.x))) enIyi = s;
+    return enIyi;
+  }
+
   // Halıcının önündeki engel, ona yaklaşma hızıyla (yakinlik) yarım geçiş süresi uzaklığa geldi mi?
-  // Tam boy engel atlanmaz: oyuncunun şeridini izlediği için önüne pek çıkmaz.
+  // Tam boy engel atlanmaz, yanından dolaşılır (hedefX).
   function engelBak(p: Object3D['position'], yakinlik: number) {
     for (const kutu of engeller.current) {
       const tip = kutu.userData.tip as EngelTipi;
@@ -51,7 +69,10 @@ export function Kovalayan({ kosu, oyuncu, engeller }: Props) {
     const p = govde.current.position;
     const o = oyuncu.current.position;
     const oran = 1 - Math.exp(-KOVALAYAN.takipHizi * dt);
-    p.x += (o.x - p.x) * oran;
+    const yakinlik = durum === 'yakalandi' ? YAKALANMA.haliciHizi : k.hiz;
+    // Kaçarken daha çevik: engelin yanından zamanında çekilsin.
+    const x = hedefX(p, o, yakinlik, durum === 'yakalandi');
+    p.x += (x - p.x) * (x === o.x ? oran : 1 - Math.exp(-HALICI_ENGEL.kacisHizi * dt));
 
     if (durum === 'yakalandi') {
       const hedefZ = o.z + YAKALANMA.haliciMesafe;
@@ -81,7 +102,7 @@ export function Kovalayan({ kosu, oyuncu, engeller }: Props) {
     // Engel geçişi: zıplama yüksekliği ya da bel bükümü yarım sinüsle girip çıkar.
     // Yaklaşma hızı: koşarken engeller yol hızında gelir, yakalanınca halıcı engellere koşar.
     const g = gecis.current;
-    if (g.t < 0 && sevinc.current < 0) engelBak(p, durum === 'yakalandi' ? YAKALANMA.haliciHizi : k.hiz);
+    if (g.t < 0 && sevinc.current < 0) engelBak(p, yakinlik);
     p.y = 0;
     if (g.t >= 0) {
       g.t += dt;

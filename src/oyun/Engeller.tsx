@@ -1,21 +1,37 @@
-import { useFrame } from '@react-three/fiber/native';
+import { useFrame, useThree } from '@react-three/fiber/native';
 import { type RefObject, useEffect, useMemo, useRef } from 'react';
-import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial } from 'three';
+import { CylinderGeometry, Group, Mesh, MeshBasicMaterial, Scene, Sprite, SpriteMaterial } from 'three';
 
 import { useOyun } from '@/store/oyun';
 
 import type { AltinKoy } from './Altinlar';
 import { carpisiyor, yandanMi } from './carpisma';
+import { type Insan, useInsanlar } from './karakterler';
 import { haleDokusu, type ModelAdi, useModeller } from './modeller';
 import type { Girdi } from './Oyuncu';
-import { ALTIN, CARSI, ENGEL, ENGEL_TIPLERI, type EngelTipi, HAVUZA_DONUS, ISIK, KOVALAYAN, MAKS_DELTA, SERITLER, TAM_ENGEL_RENGI, zorlukla } from './sabitler';
+import {
+  ALTIN,
+  ANIM,
+  CARSI,
+  ENGEL,
+  ENGEL_INSAN,
+  ENGEL_TIPLERI,
+  type EngelTipi,
+  FLAS,
+  HAVUZA_DONUS,
+  ISIK,
+  KOVALAYAN,
+  MAKS_DELTA,
+  SERITLER,
+  zorlukla,
+} from './sabitler';
 import type { Kosu } from './Yol';
 
 const TIPLER = Object.keys(ENGEL_TIPLERI) as EngelTipi[];
 const rastgele = (n: number) => Math.floor(Math.random() * n);
 
-// Her tipin olası görünüşleri; engel konunca biri rastgele seçilir. kutu: modeli Sprint 6'da gelecek.
-const GORUNUSLER: Record<EngelTipi, (ModelAdi | 'kutu')[]> = { alcak: ['cuval', 'hali'], lamba: ['lamba'], tam: ['kutu'] };
+// Eşya engellerin olası görünüşleri; engel konunca biri rastgele seçilir. Tam boy engelde insan durur.
+const GORUNUSLER: Record<Exclude<EngelTipi, 'tam'>, ModelAdi[]> = { alcak: ['cuval', 'hali'], lamba: ['lamba'] };
 // Lamba zincirle, kemer başı yüksekliğinde duvardan duvara uzanan demir gergi çubuğuna asılı (m).
 const ZINCIR = { yaricap: 0.03, renk: '#3A2A1E' };
 const GERGI = { y: CARSI.kemerBasi, yaricap: 0.05 };
@@ -37,11 +53,17 @@ export function satirUret(hiz: number): (EngelTipi | null)[] {
 // Görünüş grubu engel grubunun içinde durur; engel grubu çarpışma kutusu boyunda ölçeklenir.
 // Bu grup o ölçeği geri alır: içinde birim yine metre, köken kutunun tabanının ortası.
 // Model oranı bozulmadan kutuya sığar ve tabana oturur.
-function gorunusKur(tip: EngelTipi, model: Mesh, hale: SpriteMaterial) {
+function olcekGeriAl(tip: EngelTipi) {
   const o = ENGEL_TIPLERI[tip];
   const g = new Group();
   g.scale.set(1 / o.gen, 1 / o.yuk, 1 / o.der);
   g.position.y = -0.5;
+  return g;
+}
+
+function gorunusKur(tip: EngelTipi, model: Mesh, hale: SpriteMaterial) {
+  const o = ENGEL_TIPLERI[tip];
+  const g = olcekGeriAl(tip);
   const { min, max } = model.geometry.boundingBox!;
   const olcek = Math.min(o.gen / (max.x - min.x), o.yuk / (max.y - min.y), o.der / (max.z - min.z));
   const m = model.clone();
@@ -67,8 +89,10 @@ function gorunusKur(tip: EngelTipi, model: Mesh, hale: SpriteMaterial) {
   return g;
 }
 
-// Nesne havuzu: sabit sayıda engel grubu. Her grupta her görünüş hazır bekler, konunca biri açılır.
+// Nesne havuzu: sabit sayıda engel grubu. Her grupta her eşya görünüşü hazır bekler, konunca biri açılır.
 // Boştaki grup gizli bekler; yeni satır gelince yolun ucuna konur, oyuncuyu geçince yine gizlenir.
+// Tam boy engelin insanı ayrı havuzdan gelir (iskeletli model ağır): boştaki biri gruba eklenir,
+// engel gizlenince havuza döner. Grubun userData'sı: tip, surtuldu, insan.
 // liste: havuzdaki engel grupları; Kovalayan okur (halıcı üstünden atlar / altından geçer).
 type Props = {
   kosu: RefObject<Kosu>;
@@ -83,9 +107,9 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy, liste }: Props) {
   // ilk karelerde normal aralıkla arkasına dizilir (ilk engel için beklenmez).
   const sonrakiSatir = useRef(ENGEL.ilkSatir - ENGEL.cikisUzakligi);
   const modeller = useModeller();
+  const insanlar = useInsanlar();
+  const { gl, scene, camera } = useThree();
   const kutular = useMemo(() => {
-    const kutuGeo = new BoxGeometry(1, 1, 1);
-    const kutuMalz = new MeshStandardMaterial({ color: TAM_ENGEL_RENGI });
     // Lamba kendi ışığını veriyor görünsün: rengi parlatılmış ayrı malzeme + hale.
     const lamba = modeller.lamba.clone();
     lamba.material = modeller.lamba.material.clone();
@@ -94,12 +118,15 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy, liste }: Props) {
     return Array.from({ length: ENGEL.havuz }, () => {
       const g = new Group();
       g.visible = false;
-      for (const tip of TIPLER)
-        for (const ad of GORUNUSLER[tip]) {
-          const gorunus = ad === 'kutu' ? new Mesh(kutuGeo, kutuMalz) : gorunusKur(tip, ad === 'lamba' ? lamba : modeller[ad], hale);
+      for (const [tip, adlar] of Object.entries(GORUNUSLER) as [EngelTipi, ModelAdi[]][])
+        for (const ad of adlar) {
+          const gorunus = gorunusKur(tip, ad === 'lamba' ? lamba : modeller[ad], hale);
           gorunus.name = ad;
           g.add(gorunus);
         }
+      const insanYeri = olcekGeriAl('tam');
+      insanYeri.name = 'tam';
+      g.add(insanYeri);
       return g;
     });
   }, [modeller]);
@@ -108,8 +135,21 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy, liste }: Props) {
     const kutu = kutular.find((k) => !k.visible);
     if (!kutu) return; // havuz doluysa engel atlanır
     const o = ENGEL_TIPLERI[tip];
-    const secenekler = GORUNUSLER[tip];
-    const gorunus = secenekler[rastgele(secenekler.length)];
+    let gorunus = 'tam';
+    if (tip === 'tam') {
+      const bostakiler = insanlar.filter((i) => !i.model.parent);
+      if (bostakiler.length === 0) return; // boşta insan yoksa engel atlanır
+      const insan = bostakiler[rastgele(bostakiler.length)];
+      kutu.getObjectByName('tam')!.add(insan.model);
+      // Döngü rastgele yerden başlar: aynı insanlar aynı anda aynı hareketi yapmasın.
+      insan.tepki.stop();
+      insan.durus.reset().play();
+      insan.durus.time = Math.random() * insan.durus.getClip().duration;
+      kutu.userData.insan = insan;
+    } else {
+      const secenekler = GORUNUSLER[tip];
+      gorunus = secenekler[rastgele(secenekler.length)];
+    }
     for (const c of kutu.children) c.visible = c.name === gorunus;
     kutu.scale.set(o.gen, o.yuk, o.der);
     kutu.position.set(SERITLER[serit], o.alt + o.yuk / 2, z);
@@ -134,6 +174,7 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy, liste }: Props) {
   // geldiği şeride geri seker. Engel işaretlenir, ikinci kez sayılmaz.
   function surtun(kutu: Group) {
     kutu.userData.surtuldu = true;
+    tepkiVer(kutu);
     const k = kosu.current;
     const g = girdi.current;
     const x = oyuncu.current.position.x;
@@ -143,27 +184,88 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy, liste }: Props) {
     if (Math.abs(hedef - x) > 0.05) g.serit += hedef > x ? -1 : 1;
   }
 
+  // Çarpılan insan şaşırır (tepki klibi bir kez, son karesinde kalır).
+  function tepkiVer(kutu: Group) {
+    const insan = kutu.userData.insan as Insan | null;
+    if (!insan) return;
+    insan.tepki.reset().play();
+    insan.durus.crossFadeTo(insan.tepki, ANIM.gecis, false);
+  }
+
+  // Flaş aralıklarla patlar: parıltı büyüyerek söner.
+  function flasla({ flas }: Insan, dt: number) {
+    if (!flas) return;
+    flas.t += dt;
+    if (flas.t > flas.aralik) {
+      flas.t = 0;
+      flas.aralik = FLAS.aralik.min + Math.random() * (FLAS.aralik.max - FLAS.aralik.min);
+    }
+    const kalan = 1 - flas.t / FLAS.sure;
+    flas.parilti.visible = kalan > 0;
+    if (kalan <= 0) return;
+    flas.parilti.material.opacity = Math.sqrt(kalan); // önce parlak kalır, sonda hızla söner
+    flas.parilti.scale.setScalar(FLAS.boy * (1 - kalan / 2));
+  }
+
+  function havuzaDondur(kutu: Group) {
+    kutu.visible = false;
+    (kutu.userData.insan as Insan | null)?.model.removeFromParent();
+    kutu.userData.insan = null;
+  }
+
+  // Bir model ilk kez çizilirken dokusu GPU'ya yüklenir ve gölgelendiricisi derlenir; oyun ortasında
+  // olunca kare takılıyordu. İnsanlar kurulunca kameranın önünde bir kez gizli sahnede çizilir.
+  useEffect(() => {
+    const on = new Scene();
+    on.fog = scene.fog; // sisli ve sissiz gölgelendirici ayrı derlenir
+    for (const i of insanlar) {
+      i.model.position.z = -10;
+      if (i.flas) i.flas.parilti.visible = true;
+      on.add(i.model);
+    }
+    gl.render(on, camera);
+    for (const i of insanlar) {
+      i.model.removeFromParent();
+      i.model.position.z = 0;
+      if (i.flas) i.flas.parilti.visible = false;
+    }
+  }, [gl, scene, camera, insanlar]);
+
   useEffect(() => {
     liste.current = kutular;
   }, [liste, kutular]);
 
   useFrame((_, delta) => {
-    if (useOyun.getState().durum !== 'oynuyor') return;
-    const adim = kosu.current.hiz * Math.min(delta, MAKS_DELTA);
+    const durum = useOyun.getState().durum;
+    const dt = Math.min(delta, MAKS_DELTA);
+    // Yoldaki insanlar canlı kalır; yakalanma sahnesinde dünya durur ama insanlar oynamaya devam eder.
+    if (durum === 'oynuyor' || durum === 'yakalandi')
+      for (const i of insanlar)
+        if (i.model.parent) {
+          i.mixer.update(dt);
+          flasla(i, dt);
+        }
+    if (durum !== 'oynuyor') return;
+    const adim = kosu.current.hiz * dt;
 
     for (const kutu of kutular) {
       if (!kutu.visible) continue;
-      kutu.position.z += adim;
-      const oncekiZ = kutu.position.z - adim;
+      const insan = kutu.userData.insan as Insan | null;
+      // Çaycı (şaşırmadıysa) oyuncuya doğru yürür.
+      const yurur = insan?.ad === 'cayci' && !insan.tepki.isRunning();
+      const ilerle = adim + (yurur ? ENGEL_INSAN.cayciYurume * dt : 0);
+      kutu.position.z += ilerle;
+      const oncekiZ = kutu.position.z - ilerle;
       if (!kutu.userData.surtuldu && carpisiyor(oyuncu.current, kutu, oncekiZ)) {
         // Önden çarpma ya da halıcı peşindeyken ikinci sürtünme: yakalandın.
         if (!yandanMi(oyuncu.current, kutu, oncekiZ) || kosu.current.kovalama > 0) {
+          tepkiVer(kutu);
           useOyun.getState().bitir(kosu.current.mesafe, kosu.current.altin);
           return;
         }
         surtun(kutu);
       }
-      if (kutu.position.z > HAVUZA_DONUS) kutu.visible = false;
+      if (kutu.position.z > HAVUZA_DONUS) havuzaDondur(kutu);
     }
 
     sonrakiSatir.current -= adim;
