@@ -13,9 +13,8 @@ const YERCEKIMI = (8 * ZIPLAMA_YUKSEKLIGI) / ZIPLAMA_SURESI ** 2;
 export const ZIPLAMA = { sure: ZIPLAMA_SURESI, yercekimi: YERCEKIMI, kalkisHizi: (YERCEKIMI * ZIPLAMA_SURESI) / 2 };
 
 export const HIZLI_INIS_HIZI = 20; // m/sn; havadayken aşağı kaydırınca
-// sure: sn; boy: normal boyun oranı; bekleme: kayma bitince yenisi için beklenen süre (sn),
-// art arda kaydırarak hiç kalkmadan kayılamasın.
-export const EGILME = { sure: 0.8, boy: 0.5, bekleme: 0.3 };
+// sure: sn; boy: normal boyun oranı
+export const EGILME = { sure: 0.8, boy: 0.5 };
 
 // Meshy karakterleri 1,7 m boyunda gelir; oyunda bu boylara ölçeklenir.
 // Çarpışma kutusu ayrı (1 m küp), görünüş ona uymak zorunda değil.

@@ -36,7 +36,7 @@ const OLCEK = KARAKTER.turist / KARAKTER.modelBoyu;
 // turist modeli (`govde`) her kare küpün yerine taşınır.
 export function Oyuncu({ girdi, kosu, kup }: { girdi: RefObject<Girdi>; kosu: RefObject<Kosu>; kup: RefObject<Mesh> }) {
   // t: kalkıştan beri geçen süre, y: yerden yükseklik
-  const hareket = useRef({ havada: false, t: 0, y: 0, hizliInis: false, egilmeKalan: 0, egilmeBekleme: 0 });
+  const hareket = useRef({ havada: false, t: 0, y: 0, hizliInis: false, egilmeKalan: 0 });
   const govde = useRef<Group>(null!);
   const klip = useRef<Klip>('kosma'); // şu an oynayan
   const { model, mixer, eylem } = useKarakter('turist');
@@ -132,11 +132,11 @@ export function Oyuncu({ girdi, kosu, kup }: { girdi: RefObject<Girdi>; kosu: Re
       }
     }
     // Aşağı: eğilme başlar; havadaysa ayrıca hızlı iner, yere eğilmiş olarak düşer.
-    // Kayarken ya da kayma biter bitmez (bekleme) gelen aşağı yok sayılır: kayma uzatılamaz.
+    // Kayarken gelen aşağı yok sayılır (kayma uzatılamaz); kayma biter bitmez yenisi başlayabilir.
     if (g.egil) {
       g.egil = false;
       if (h.havada) h.hizliInis = true;
-      if (h.egilmeKalan === 0 && h.egilmeBekleme === 0) h.egilmeKalan = EGILME.sure;
+      if (h.egilmeKalan === 0) h.egilmeKalan = EGILME.sure;
     }
 
     if (h.havada) {
@@ -154,8 +154,6 @@ export function Oyuncu({ girdi, kosu, kup }: { girdi: RefObject<Girdi>; kosu: Re
     }
 
     // Eğilince çarpışma kutusu basıklaşır (görünüşü kayma klibi verir).
-    h.egilmeBekleme = Math.max(0, h.egilmeBekleme - dt);
-    if (h.egilmeKalan > 0 && h.egilmeKalan <= dt) h.egilmeBekleme = EGILME.bekleme; // bu karede bitiyor
     h.egilmeKalan = Math.max(0, h.egilmeKalan - dt);
     const boy = h.egilmeKalan > 0 ? EGILME.boy : 1;
     kup.current.scale.y = boy;
