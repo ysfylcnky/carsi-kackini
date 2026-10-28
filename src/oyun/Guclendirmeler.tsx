@@ -2,15 +2,17 @@ import { useFrame } from '@react-three/fiber/native';
 import { type RefObject, useEffect, useMemo, useRef } from 'react';
 import { AdditiveBlending, Group, Mesh, MeshBasicMaterial, Sprite, SpriteMaterial, TetrahedronGeometry, Vector3 } from 'three';
 
+import { olay } from '@/ses/ses';
 import { useOyun } from '@/store/oyun';
 
-import { haleDokusu, useModeller } from './modeller';
-import { GUC, HAVUZA_DONUS, MAKS_DELTA, NAZAR, SERITLER } from './sabitler';
+import { haleDokusu, type Model, modelleriOnYukle, useModeller } from './modeller';
+import { GUC, HAVUZA_DONUS, MAKS_DELTA, NAZAR, SERITLER, UCAN_HALI, yanipSonme } from './sabitler';
 import type { Kosu } from './Yol';
 
-const GUCLER = ['nazar'] as const; // yolda çıkanlar; lokum ve uçan halı kendi görevlerinde eklenecek
+const GUCLER = ['nazar', 'lokum', 'ucan_hali'] as const;
 export type GucAdi = (typeof GUCLER)[number];
-const MODELLER = ['nazar'] as const;
+const MODELLER = GUCLER;
+modelleriOnYukle(MODELLER);
 const rastgele = (n: number) => Math.floor(Math.random() * n);
 
 // Engeller çağırır. koy: satır üretince boş bir şeritle; sırası geldiyse güçlendirme konur.
@@ -20,13 +22,14 @@ export type GucIslem = { koy: (serit: number, z: number) => void; patlat: (yer: 
 type Props = { kosu: RefObject<Kosu>; oyuncu: RefObject<Mesh>; islem: RefObject<GucIslem> };
 
 // Yolda aynı anda en fazla bir güçlendirme olur: tek grup, içinde her türün modeli, konunca biri açılır.
-// Alınınca etkisi `kosu.guc`a yazılır. Nazar takılıyken oyuncunun çevresinde küçük bir boncuk döner.
+// Alınınca etkisi `kosu.guc`a yazılır. Nazar ve lokumun küçüğü oyuncunun çevresinde döner; uçan halı
+// oyuncunun altında dalgalanır. Süreliler bitişe yakın yanıp söner, sonunda yavaşça kaybolur.
 export function Guclendirmeler({ kosu, oyuncu, islem }: Props) {
   const modeller = useModeller(MODELLER);
   const sonraki = useRef(GUC.ilk); // sonraki güçlendirmenin çıkacağı mesafe (m)
   const zaman = useRef(0); // süzülme ve dönme için
 
-  const { yoldaki, hale, boncuk, parcalar, parilti } = useMemo(() => {
+  const { yoldaki, hale, boncuk, lokum, hali, parcalar, parilti } = useMemo(() => {
     const yoldaki = new Group();
     yoldaki.visible = false;
     const hale = new Sprite(new SpriteMaterial({ map: haleDokusu(), transparent: true, depthWrite: false }));
@@ -35,6 +38,10 @@ export function Guclendirmeler({ kosu, oyuncu, islem }: Props) {
     for (const ad of GUCLER) yoldaki.add(ortala(modeller[ad], GUC.boy, ad));
     const boncuk = ortala(modeller.nazar, NAZAR.boy, 'boncuk');
     boncuk.visible = false;
+    const lokum = ortala(modeller.lokum, NAZAR.boy, 'lokum', true);
+    lokum.visible = false;
+    const hali = ortala(modeller.ucan_hali, UCAN_HALI.boy, 'hali', true);
+    hali.visible = false;
     // Patlama: nazar mavisi, beyaz ve altın küçük dörtyüzlüler + büyüyerek sönen parlak parıltı.
     const geo = new TetrahedronGeometry(NAZAR.parcaBoy);
     const renkler = [GUC.renk.nazar, '#FFFFFF', '#FFD27A'].map((color) => new MeshBasicMaterial({ color }));
@@ -48,7 +55,7 @@ export function Guclendirmeler({ kosu, oyuncu, islem }: Props) {
       new SpriteMaterial({ map: haleDokusu(), color: '#CFE6FF', transparent: true, depthWrite: false, blending: AdditiveBlending }),
     );
     parilti.visible = false;
-    return { yoldaki, hale, boncuk, parcalar, parilti };
+    return { yoldaki, hale, boncuk, lokum, hali, parcalar, parilti };
   }, [modeller]);
   const patlama = useRef(-1); // patlamadan beri geçen süre; -1: yok
 
@@ -79,7 +86,9 @@ export function Guclendirmeler({ kosu, oyuncu, islem }: Props) {
 
   function al(ad: GucAdi) {
     const g = kosu.current.guc;
+    olay('guc');
     if (ad === 'nazar') g.nazar = true;
+    else g[ad] = GUC.sure[ad];
   }
 
   useFrame((_, delta) => {
@@ -108,11 +117,23 @@ export function Guclendirmeler({ kosu, oyuncu, islem }: Props) {
       if (p.z > HAVUZA_DONUS) yoldaki.visible = false;
     }
 
-    // Nazar boncuğu oyuncunun çevresinde döner.
+    // Nazar boncuğu ve lokum oyuncunun çevresinde, çemberin karşı uçlarında döner.
     boncuk.visible = k.guc.nazar;
+    saydamlik(lokum, yanipSonme(k.guc.lokum) * Math.min(1, k.guc.lokum / GUC.sonme));
     const aci = t * NAZAR.donme;
-    boncuk.position.set(o.x + Math.cos(aci) * NAZAR.yaricap, o.y + NAZAR.yukseklik, o.z + Math.sin(aci) * NAZAR.yaricap);
-    boncuk.rotation.y = -aci;
+    for (const [simge, a] of [
+      [boncuk, aci],
+      [lokum, aci + Math.PI],
+    ] as const) {
+      simge.position.set(o.x + Math.cos(a) * NAZAR.yaricap, o.y + NAZAR.yukseklik, o.z + Math.sin(a) * NAZAR.yaricap);
+      simge.rotation.y = -a;
+    }
+
+    // Uçan halı oyuncunun ayağının altında dalgalanır; inerken yavaşça söner.
+    const ucus = k.ucus / UCAN_HALI.yukseklik;
+    saydamlik(hali, k.guc.ucan_hali > 0 ? yanipSonme(k.guc.ucan_hali) : ucus);
+    hali.position.set(o.x, k.ucus + UCAN_HALI.ust, o.z);
+    hali.rotation.set(Math.sin(t * 4) * UCAN_HALI.dalga, Math.PI / 2, Math.sin(t * 3) * UCAN_HALI.dalga);
 
     if (patlama.current >= 0) {
       patlama.current += dt;
@@ -138,6 +159,8 @@ export function Guclendirmeler({ kosu, oyuncu, islem }: Props) {
     <>
       <primitive object={yoldaki} />
       <primitive object={boncuk} />
+      <primitive object={lokum} />
+      <primitive object={hali} />
       <primitive object={parilti} />
       {parcalar.map((p, i) => (
         <primitive key={i} object={p} />
@@ -147,14 +170,22 @@ export function Guclendirmeler({ kosu, oyuncu, islem }: Props) {
 }
 
 // Model en uzun kenarı `boy` olacak şekilde ölçeklenir ve grubun ortasına alınır (taban y = 0 geliyor).
-function ortala(model: Mesh, boy: number, ad: string) {
+// sonen: kendi saydam malzemesiyle (yavaşça sönebilir, bkz. saydamlik).
+function ortala(model: Model, boy: number, ad: string, sonen = false) {
   const g = new Group();
   g.name = ad;
   const m = model.clone();
+  if (sonen) m.material = new MeshBasicMaterial({ map: model.material.map, transparent: true });
   const { min, max } = m.geometry.boundingBox!;
   const olcek = boy / Math.max(max.x - min.x, max.y - min.y, max.z - min.z);
   m.scale.setScalar(olcek);
   m.position.y = (-(max.y - min.y) * olcek) / 2;
   g.add(m);
   return g;
+}
+
+// Sönen simgenin saydamlığı; 0'da hiç çizilmez.
+function saydamlik(simge: Group, deger: number) {
+  simge.visible = deger > 0;
+  ((simge.children[0] as Mesh).material as MeshBasicMaterial).opacity = deger;
 }

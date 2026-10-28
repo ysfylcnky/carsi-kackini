@@ -16,12 +16,14 @@ const ARKA_SINIR = 10 + PARCA_UZUNLUGU / 2; // parçanın merkezi buradan geçin
 // Kare başı değişen koşu bilgisi; React'e değil ref'e yazılır.
 // kovalama: halıcının peşinde kalacağı süre (sn), 0 = peşinde değil.
 // guc: güçlendirmeler; lokum ve uçan halı kalan süre (sn, 0 = yok), nazar bir çarpmaya kadar sürer.
+// ucus: uçan halının yerden yüksekliği (m, 0 = yerde); Oyuncu yazar, uçarken çarpışma olmaz.
 export type Kosu = {
   hiz: number;
   mesafe: number;
   altin: number;
   kovalama: number;
   guc: { lokum: number; ucan_hali: number; nazar: boolean };
+  ucus: number;
 };
 export const yeniKosu = (): Kosu => ({
   hiz: KOSU.baslangicHizi,
@@ -29,6 +31,7 @@ export const yeniKosu = (): Kosu => ({
   altin: 0,
   kovalama: 0,
   guc: { lokum: 0, ucan_hali: 0, nazar: false },
+  ucus: 0,
 });
 
 // Nesne havuzu: sabit sayıda yol parçası. Her kare hepsi oyuncuya doğru kayar;

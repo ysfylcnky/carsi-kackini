@@ -113,7 +113,7 @@ export const KOVALAYAN = {
 };
 
 export const ALTIN = {
-  havuz: 30, // ekranda aynı anda olabilecek en fazla altın
+  havuz: 50, // ekranda aynı anda olabilecek en fazla altın (uçan halının altın yağmuru en çok ister)
   diziOlasiligi: 0.6, // bir engel satırıyla birlikte altın dizisi gelme olasılığı
   yayOlasiligi: 0.5, // satırda alçak engel varsa dizinin onun üstünde yay olma olasılığı
   diziBoyu: 5,
@@ -137,8 +137,22 @@ export const GUC = {
   toplamaPayi: 1, // m; oyuncu merkezine x ve y'de bu kadar yakınsa alınır
   hale: 1.8,
   renk: { nazar: '#2E86DE', lokum: '#F28AB2', ucan_hali: '#FFD27A' },
-  sure: { lokum: 10, ucan_hali: 6 }, // sn
+  sure: { lokum: 15, ucan_hali: 15 }, // sn
+  uyari: 3, // sn; süreli güçlendirme bitmeden bu kadar önce simgesi yanıp sönmeye başlar
+  yanipHizi: 12, // rad/sn (~2 kez/sn)
+  sonme: 1, // sn; simge son bu kadar sürede yavaşça kaybolur
 };
+// Süreli güçlendirme simgesinin parlaklık çarpanı (0–1): son `uyari` sn'de yanıp söner.
+export const yanipSonme = (kalan: number) =>
+  kalan > GUC.uyari ? 1 : 0.55 + 0.45 * Math.cos((GUC.uyari - kalan) * GUC.yanipHizi);
+// Uçan halı: oyuncu `yukseklik` m'ye çıkar (engellerin üstü), engel çıkmaz, yolda havada altın sıraları
+// olur. Bitince yavaşça iner. yukselme: yükselme / inme hızı; kamera yüksekliğin bu oranı kadar kalkar.
+// inisPayi (sn): bitmeden bu kadar önce (+ engelin yetişme süresi) engeller yeniden çıkmaya başlar,
+// ilk engel geldiğinde oyuncu yere inmiş olur. boy: halının uzun kenarı. ust: halı modeli dalgalı (~0,37 m kalın),
+// ortasının üst yüzeyi model merkezinden ~5 cm aşağıda; model ayağın bu kadar üstüne konur, ayak yüzeye ~2 cm gömülür (m).
+// Uçan halıda denge duruşu (kodla, bekleme klibinin üstüne). rad; hiz: yalpalama sıklığı (rad/sn).
+export const DENGE = { kol: 1.2, kolSalla: 0.35, bel: 0.15, hiz: 3 };
+export const UCAN_HALI = { yukseklik: 2.6, yukselme: 3, kamera: 0.6, inisPayi: 1.5, boy: 1.7, ust: 0.03, dalga: 0.08 };
 // Nazar boncuğu takılıyken oyuncunun çevresinde döner. Bir çarpmayı affedince çarpılan engel patlar:
 // parçalar saçılır (parcaSure sn), parıltı patlama.boy m'ye büyüyüp patlama.sure sn'de söner.
 export const NAZAR = {
@@ -152,6 +166,10 @@ export const NAZAR = {
   parcaSure: 0.8,
   patlama: { boy: 5, sure: 0.4 },
 };
+
+// Lokum: altın mıknatısı. Oyuncunun menzil m önüne kadarki altınlar her karede kalan yolun
+// 1 - e^(-cekim·dt) kadarını oyuncuya doğru gider.
+export const LOKUM = { menzil: 20, cekim: 6 };
 
 export const ALTIN_PUANI = 10; // skor = metre + altın × bu
 export const skorHesapla = (mesafe: number, altin: number) => Math.floor(mesafe) + altin * ALTIN_PUANI;
@@ -198,6 +216,6 @@ export const ISIK = {
 
 export const RENKLER = {
   sis: '#B9763F', // sıcak turuncu; arka plan da bu renk, koridorun ucu sise karışır
-  cizgi: '#1F6FA8', // çini mavisi
+  cizgi: '#8A6A3E', // eskimiş pirinç: taş zemine gömülü şerit, göze batmaz
   altin: '#E3B23C',
 };

@@ -2,13 +2,14 @@ import { useFrame, useThree } from '@react-three/fiber/native';
 import { type RefObject, useEffect, useMemo, useRef } from 'react';
 import { CylinderGeometry, Group, Mesh, MeshBasicMaterial, Scene, Sprite, SpriteMaterial } from 'three';
 
+import { olay } from '@/ses/ses';
 import { useOyun } from '@/store/oyun';
 
 import type { AltinKoy } from './Altinlar';
 import { carpisiyor, yandanMi } from './carpisma';
 import { type Insan, useInsanlar } from './karakterler';
 import type { GucIslem } from './Guclendirmeler';
-import { haleDokusu, useModeller } from './modeller';
+import { haleDokusu, modelleriOnYukle, useModeller } from './modeller';
 import type { Girdi } from './Oyuncu';
 import {
   ALTIN,
@@ -24,6 +25,7 @@ import {
   KOVALAYAN,
   MAKS_DELTA,
   SERITLER,
+  UCAN_HALI,
   zorlukla,
 } from './sabitler';
 import type { Kosu } from './Yol';
@@ -34,6 +36,7 @@ const rastgele = (n: number) => Math.floor(Math.random() * n);
 // Eşya engellerin olası görünüşleri; engel konunca biri rastgele seçilir. Tam boy engelde insan durur.
 const ESYALAR = ['cuval', 'hali', 'lamba'] as const;
 type EsyaAdi = (typeof ESYALAR)[number];
+modelleriOnYukle(ESYALAR);
 const GORUNUSLER: Record<Exclude<EngelTipi, 'tam'>, EsyaAdi[]> = { alcak: ['cuval', 'hali'], lamba: ['lamba'] };
 // Lamba zincirle, kemer başı yüksekliğinde duvardan duvara uzanan demir gergi çubuğuna asılı (m).
 const ZINCIR = { yaricap: 0.03, renk: '#3A2A1E' };
@@ -179,6 +182,7 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy, guc, liste }: Props) {
   function surtun(kutu: Group) {
     kutu.userData.surtuldu = true;
     tepkiVer(kutu);
+    olay('sendeleme');
     const k = kosu.current;
     const g = girdi.current;
     const x = oyuncu.current.position.x;
@@ -188,10 +192,12 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy, guc, liste }: Props) {
     if (Math.abs(hedef - x) > 0.05) g.serit += hedef > x ? -1 : 1;
   }
 
-  // Çarpılan insan şaşırır (tepki klibi bir kez, son karesinde kalır).
+  // Çarpılan insan şaşırır (tepki klibi bir kez, son karesinde kalır) ve bağırır;
+  // selfieci turist kadın, diğerleri erkek (iki erkek çığlığından biri).
   function tepkiVer(kutu: Group) {
     const insan = kutu.userData.insan as Insan | null;
     if (!insan) return;
+    olay(insan.ad === 'turist_selfie' ? 'ciglik_kadin' : Math.random() < 0.5 ? 'ciglik_erkek1' : 'ciglik_erkek2');
     insan.tepki.reset().play();
     insan.durus.crossFadeTo(insan.tepki, ANIM.gecis, false);
   }
@@ -218,19 +224,22 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy, guc, liste }: Props) {
   }
 
   // Bir model ilk kez çizilirken dokusu GPU'ya yüklenir ve gölgelendiricisi derlenir; oyun ortasında
-  // olunca kare takılıyordu. İnsanlar kurulunca kameranın önünde bir kez gizli sahnede çizilir.
+  // olunca kare takılıyordu. İnsanlar kurulunca hiçbir şey çizilmeden gölgelendiricileri ana sahnenin
+  // ışığı ve sisiyle derlenir, dokuları yüklenir. (Ekrana çizmek açılışta beyaz zeminde hamal
+  // gösteriyordu; ekran dışı hedefe çizip geri dönmek iPhone'da ekranı donduruyordu.)
   useEffect(() => {
     const on = new Scene();
-    on.fog = scene.fog; // sisli ve sissiz gölgelendirici ayrı derlenir
     for (const i of insanlar) {
-      i.model.position.z = -10;
       if (i.flas) i.flas.parilti.visible = true;
       on.add(i.model);
     }
-    gl.render(on, camera);
+    gl.compile(on, camera, scene);
+    on.traverse((o) => {
+      const map = ((o as Mesh).material as MeshBasicMaterial | undefined)?.map;
+      if (map) gl.initTexture(map);
+    });
     for (const i of insanlar) {
       i.model.removeFromParent();
-      i.model.position.z = 0;
       if (i.flas) i.flas.parilti.visible = false;
     }
   }, [gl, scene, camera, insanlar]);
@@ -260,10 +269,12 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy, guc, liste }: Props) {
       const ilerle = adim + (yurur ? ENGEL_INSAN.cayciYurume * dt : 0);
       kutu.position.z += ilerle;
       const oncekiZ = kutu.position.z - ilerle;
-      if (!kutu.userData.surtuldu && carpisiyor(oyuncu.current, kutu, oncekiZ)) {
+      // Uçan halıdayken (inerken de) çarpışma yok.
+      if (kosu.current.ucus === 0 && !kutu.userData.surtuldu && carpisiyor(oyuncu.current, kutu, oncekiZ)) {
         // Nazar boncuğu her türlü çarpmayı bir kez affeder: engel patlayarak yok olur.
         if (kosu.current.guc.nazar) {
           kosu.current.guc.nazar = false;
+          olay('nazar');
           guc.current.patlat(kutu.position);
           havuzaDondur(kutu);
           continue;
@@ -271,6 +282,7 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy, guc, liste }: Props) {
         // Önden çarpma ya da halıcı peşindeyken ikinci sürtünme: yakalandın.
         if (!yandanMi(oyuncu.current, kutu, oncekiZ) || kosu.current.kovalama > 0) {
           tepkiVer(kutu);
+          olay('carpma');
           useOyun.getState().bitir(kosu.current.mesafe, kosu.current.altin);
           return;
         }
@@ -284,11 +296,18 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy, guc, liste }: Props) {
       // Gecikilen mesafe kadar öne konur: satır aralığı kare hızından bağımsız kalır.
       const z = -ENGEL.cikisUzakligi - sonrakiSatir.current;
       const hiz = kosu.current.hiz;
-      const satir = satirUret(hiz);
-      satir.forEach((tip, serit) => tip && engelKoy(tip, serit, z));
-      altinDizisiKoy(satir, z, hiz);
-      const bos = satir.indexOf(null);
-      if (bos >= 0) guc.current.koy(bos, z); // sırası geldiyse boş şeride güçlendirme
+      // Uçan halı sürerken engel yerine havada altın yağmuru: iki rastgele şeritte, uçuş yüksekliğinde sıra.
+      // Bitmesine (iniş + bu satırın oyuncuya yetişme süresi) kalınca engeller yeniden başlar.
+      if (kosu.current.guc.ucan_hali > ENGEL.cikisUzakligi / hiz - UCAN_HALI.inisPayi) {
+        const bosSerit = rastgele(3);
+        for (let serit = 0; serit < 3; serit++) if (serit !== bosSerit) altinKoy.current(serit, z, hiz, false, UCAN_HALI.yukseklik);
+      } else {
+        const satir = satirUret(hiz);
+        satir.forEach((tip, serit) => tip && engelKoy(tip, serit, z));
+        altinDizisiKoy(satir, z, hiz);
+        const bos = satir.indexOf(null);
+        if (bos >= 0) guc.current.koy(bos, z); // sırası geldiyse boş şeride güçlendirme
+      }
       sonrakiSatir.current += hiz * zorlukla(ENGEL.satirSuresi, hiz);
     }
   });
