@@ -46,3 +46,4 @@ Projeye giren her dış varlık (model, doku, ses, müzik, font) buraya yazılı
 | Font: Cinzel Decorative (başlık) | Font | [Google Fonts](https://fonts.google.com/specimen/Cinzel+Decorative), `@expo-google-fonts/cinzel-decorative` paketi | Natanael Gama | SIL OFL 1.1 | Hayır (OFL: font tek başına satılamaz) |
 | Font: Nunito (gövde) | Font | [Google Fonts](https://fonts.google.com/specimen/Nunito), `@expo-google-fonts/nunito` paketi | Vernon Adams, Cyreal, Jacques Le Bailly | SIL OFL 1.1 | Hayır |
 | assets/images/icon.png, android-icon-*.png, splash-icon.png, favicon.png | Uygulama ikonu / açılış logosu | `scripts/ikon-uret.py` ile kodla çizildi (harf: Cinzel Decorative, OFL) | Yusuf Yalçınkaya | Kendi üretimi | Hayır |
+| assets/textures/ahsap.jpg | Doku (tavan kemerleri) | `scripts/ahsap-dokusu.py` ile kodla üretildi | Yusuf Yalçınkaya | Kendi üretimi | Hayır |
