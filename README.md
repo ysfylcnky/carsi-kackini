@@ -1,8 +1,29 @@
+<p align="center"><img src="assets/images/icon.png" width="128" alt="Çarşı Kaçkını ikonu" /></p>
+
 # 🏃 Çarşı Kaçkını
 
 Kapalıçarşı'da geçen, Subway Surfers tarzı sonsuz koşu oyunu. Turistsin, peşinde "Abi bi çay iç, bakmak bedava!" diye koşan halıcı amca var. Yakalanırsan halıyı alıyorsun. 🧞
 
 > İstanbul Üniversitesi YBS — Mobile Application Development dersi final projesi.
+
+## Ekran görüntüleri
+
+<!-- docs/ekran/ klasörüne menu.png, oyun.png, ucan-hali.png, yakalandi.png eklenince aşağıdaki satırın yorumunu kaldır. -->
+<!-- <p align="center"><img src="docs/ekran/menu.png" width="200" /> <img src="docs/ekran/oyun.png" width="200" /> <img src="docs/ekran/ucan-hali.png" width="200" /> <img src="docs/ekran/yakalandi.png" width="200" /></p> -->
+
+> 🎬 Oynanış videosu: *(bağlantı eklenecek)*
+
+## Nasıl oynanır
+
+| Hareket | Ne olur |
+|---|---|
+| ⬅️ ➡️ Sola / sağa kaydır | Üç şerit arasında geç |
+| ⬆️ Yukarı kaydır | Çuval ve halıların üstünden zıpla |
+| ⬇️ Aşağı kaydır | Lambaların altından kay; havadayken hızlı iniş |
+
+- Yol gittikçe hızlanır (10 → 25 m/sn). **Skor = metre + altın × 10.**
+- Bir engele **yandan sürtünürsen** halıcı 5 saniye peşine düşer. O sırada bir daha çarparsan ya da **önden çarparsan** yakalanırsın: "Halıyı aldın! 🧞"
+- Rekor, toplam altın ve ayarlar (müzik, efekt, titreşim) telefonda saklanır.
 
 ## Oyun
 
@@ -30,10 +51,36 @@ Kapalıçarşı'da geçen, Subway Surfers tarzı sonsuz koşu oyunu. Turistsin, 
 
 ```bash
 npm install
-npx expo start
+npx expo start      # Expo Go ile QR kodu okut
+```
+
+Bağımsız Android APK:
+
+```bash
+npx eas-cli login
+npx eas-cli build --platform android --profile preview
 ```
 
 Telefonda bağımsız çalıştırma için: [docs/TELEFONDA-CALISTIRMA.md](docs/TELEFONDA-CALISTIRMA.md)
+
+## Teknik notlar
+
+| Konu | Çözüm |
+|---|---|
+| 60 FPS | Kare başı değişen her şey (`useFrame` + `useRef`), React durumuna yalnızca skor / oyun durumu yazılır |
+| Sonsuz yol | Yol parçaları, engeller ve altınlar **nesne havuzu**: oyun sırasında yeni nesne oluşturulmaz |
+| Çarşı | Yakın dükkânlar 3D, uzakları 2D doku (LOD); uzak kısım sisle gizlenir; ışıksız malzemeler |
+| Karakterler | Meshy ile üretilmiş, Mixamo kemik adlı iskeletli `.glb` modeller; her insanın kendi animasyon karıştırıcısı |
+| Ses | Tek giriş noktası `olay('ad')`; müzik oyun durumunu izler, hızla birlikte hızlanır |
+
+```
+app/        ekranlar: index (menü), oyun, ayarlar, nasil
+src/oyun/   Sahne, Yol, Carsi, Oyuncu, Engeller, Altinlar, Guclendirmeler, Kovalayan, sabitler, carpisma
+src/store/  zustand: oyun durumu, rekor, ayarlar
+src/ses/    ses ve titreşim yöneticisi
+src/ui/     HUD, fontlar
+scripts/    doku, ses, ikon üreten yardımcı Python betikleri
+```
 
 ## Geliştirme süreci
 
