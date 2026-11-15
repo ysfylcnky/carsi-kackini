@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | Son tamamlanan sprint | 7 — Güçlendirmeler, ses, titreşim |
-| Aktif sprint | — |
+| Aktif sprint | Sprint 8 (başlangıç: 2026-11-15) |
 | Sıradaki | Sprint 8 — Menü, cila, performans, dağıtım |
 | Son güncelleme | 2026-10-29 |
 
