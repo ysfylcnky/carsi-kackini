@@ -1,7 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, Vibration, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { type Ayarlar, useOyun } from '@/store/oyun';
 import { FONT } from '@/ui/fontlar';
@@ -15,13 +14,6 @@ const SATIRLAR: [keyof Ayarlar, string][] = [
 // Müzik, efekt ve titreşim aç / kapa. Değişiklik anında kaydedilir (store → AsyncStorage).
 export default function AyarlarEkrani() {
   const ayarlar = useOyun((s) => s.ayarlar);
-  // GEÇİCİ (titreşim teşhisi, sprint 8): hangi titreşim yolu iPhone'da çalışıyor? Hata varsa ekrana yazılır.
-  const [test, setTest] = useState('');
-  const dene = (ad: string, f: () => Promise<void>) =>
-    f().then(
-      () => setTest(`${ad}: hata yok`),
-      (e) => setTest(`${ad}: ${String(e)}`),
-    );
 
   return (
     <View style={stiller.kap}>
@@ -44,20 +36,6 @@ export default function AyarlarEkrani() {
       <Pressable style={stiller.buton} onPress={() => router.back()}>
         <Text style={stiller.butonYazi}>Geri</Text>
       </Pressable>
-      {__DEV__ && (
-        <View style={stiller.satir}>
-          <Pressable onPress={() => dene('A', () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy))}>
-            <Text style={stiller.yazi}>[A]</Text>
-          </Pressable>
-          <Pressable onPress={() => dene('B', () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error))}>
-            <Text style={stiller.yazi}>[B]</Text>
-          </Pressable>
-          <Pressable onPress={() => dene('C', async () => Vibration.vibrate())}>
-            <Text style={stiller.yazi}>[C]</Text>
-          </Pressable>
-        </View>
-      )}
-      {__DEV__ && !!test && <Text style={stiller.yazi}>{test}</Text>}
       <Text style={stiller.atif}>Menü müziği: “Ibn Al-Noor” Kevin MacLeod (incompetech.com), CC BY 4.0</Text>
     </View>
   );
