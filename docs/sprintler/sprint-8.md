@@ -12,7 +12,7 @@
 
 - [x] Ana menü: arka planda yavaş akan çarşı sahnesi, logo, "Oyna", "Ayarlar", "Nasıl oynanır", rekor.
 - [x] Nasıl oynanır ekranı (3-4 kart, kaydırma hareketleri).
-- [ ] Uygulama ikonu ve açılış ekranı (splash).
+- [x] Uygulama ikonu ve açılış ekranı (splash).
 - [x] Font: başlık ve gövde fontları (`docs/TASARIM.md`).
 - [ ] Performans turu: bellek, FPS, açılış süresi, model boyutları.
 - [ ] Hata avı: 20 oyun iPhone + 20 oyun Android.

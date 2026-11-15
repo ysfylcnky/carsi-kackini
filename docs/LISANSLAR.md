@@ -45,3 +45,4 @@ Projeye giren her dış varlık (model, doku, ses, müzik, font) buraya yazılı
 | assets/sounds/cayci.wav | Ses (çaycı "Abi bi çay iç!") | Kullanıcının kendi ses kaydı (`cayci.ogg`) → 0,98–2,45 sn kesildi, baş / son söndürüldü, wav | Yusuf Yalçınkaya | Kendi üretimi | Hayır |
 | Font: Cinzel Decorative (başlık) | Font | [Google Fonts](https://fonts.google.com/specimen/Cinzel+Decorative), `@expo-google-fonts/cinzel-decorative` paketi | Natanael Gama | SIL OFL 1.1 | Hayır (OFL: font tek başına satılamaz) |
 | Font: Nunito (gövde) | Font | [Google Fonts](https://fonts.google.com/specimen/Nunito), `@expo-google-fonts/nunito` paketi | Vernon Adams, Cyreal, Jacques Le Bailly | SIL OFL 1.1 | Hayır |
+| assets/images/icon.png, android-icon-*.png, splash-icon.png, favicon.png | Uygulama ikonu / açılış logosu | `scripts/ikon-uret.py` ile kodla çizildi (harf: Cinzel Decorative, OFL) | Yusuf Yalçınkaya | Kendi üretimi | Hayır |
