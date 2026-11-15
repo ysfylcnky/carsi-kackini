@@ -36,6 +36,7 @@ export default function AyarlarEkrani() {
       <Pressable style={stiller.buton} onPress={() => router.back()}>
         <Text style={stiller.butonYazi}>Geri</Text>
       </Pressable>
+      <Text style={stiller.atif}>Menü müziği: "Ibn Al-Noor" Kevin MacLeod (incompetech.com), CC BY 4.0</Text>
     </View>
   );
 }
@@ -46,5 +47,6 @@ const stiller = StyleSheet.create({
   satir: { width: 260, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   yazi: { fontFamily: FONT.govde, fontSize: 20, color: '#E8D9B5' },
   buton: { marginTop: 16, backgroundColor: '#A8322D', paddingHorizontal: 48, paddingVertical: 16, borderRadius: 12 },
+  atif: { position: 'absolute', bottom: 32, paddingHorizontal: 24, textAlign: 'center', fontFamily: FONT.govde, fontSize: 12, color: '#B9A684' },
   butonYazi: { fontFamily: FONT.kalin, fontSize: 24, color: '#fff' },
 });

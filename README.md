@@ -63,6 +63,10 @@ npx eas-cli build --platform android --profile preview
 
 Telefonda bağımsız çalıştırma için: [docs/TELEFONDA-CALISTIRMA.md](docs/TELEFONDA-CALISTIRMA.md)
 
+## Kaynaklar
+
+Menü müziği: "Ibn Al-Noor" Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tüm model, ses ve fontlar: [docs/LISANSLAR.md](docs/LISANSLAR.md)
+
 ## Teknik notlar
 
 | Konu | Çözüm |

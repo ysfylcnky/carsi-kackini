@@ -5,7 +5,7 @@
 ## Devreden (Sprint 7'den)
 
 - [ ] Esnaf sesleri: kullanıcının WhatsApp kayıtları. "Abi bi çay iç!" çaycı engeline yaklaşınca bir kez; çarpınca kısa Türkçe tepkiler ("Hoop!", "Ayy!", kadın / erkek) şu anki İngilizce çığlıkların yerine.
-- [ ] Menü müziğini değiştir (Desert loop ve Fool's Philosophy beğenilmedi; kullanıcı da parça önerebilir).
+- [x] Menü müziğini değiştir (Desert loop ve Fool's Philosophy beğenilmedi; kullanıcı da parça önerebilir).
 - [x] İnsan engel modellerini sadeleştir (`npx @gltf-transform/cli simplify`, kullanıcı izni gerekli): çaycı 15,5k, diğerleri ~8k üçgen → toplam ~170k'ya.
 - [ ] Telefonda doğrula: sessiz modda ve kulaklıkla ses düzgün; ayarlar uygulama yeniden açılınca korunuyor.
 - [x] expo-doctor: 11 Expo paketinde yama sürümü farkı → `npx expo install --check`.
