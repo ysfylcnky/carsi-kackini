@@ -7,11 +7,11 @@ Projeye giren her dış varlık (model, doku, ses, müzik, font) buraya yazılı
 | assets/models/turist/turist.glb | 3D model (animasyonlu) | Meshy Pro ile üretildi (Ekim 2026); şort rengi `scripts/turist-sortu-boya.py` ile maviye boyandı | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
 | assets/models/turist/canta.glb | 3D model | Meshy Pro ile üretildi (Ekim 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
 | assets/models/halici/halici.glb | 3D model (animasyonlu) | Meshy Pro ile üretildi (Ekim 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
-| assets/models/engeller/cayci.glb | 3D model (animasyonlu) | Meshy Pro ile üretildi (Ekim 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
-| assets/models/engeller/turist_foto.glb | 3D model (animasyonlu) | Meshy Pro ile üretildi (Ekim 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
-| assets/models/engeller/turist_gosterme.glb | 3D model (animasyonlu) | Meshy Pro ile üretildi (Ekim 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
-| assets/models/engeller/turist_selfie.glb | 3D model (animasyonlu) | Meshy Pro ile üretildi (Ekim 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
-| assets/models/engeller/hamal.glb | 3D model (animasyonlu) | Meshy Pro ile üretildi (Ekim 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
+| assets/models/engeller/cayci.glb | 3D model (animasyonlu) | Meshy Pro ile üretildi (Ekim 2026); `gltf-transform simplify` ile sadeleştirildi (Kasım 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
+| assets/models/engeller/turist_foto.glb | 3D model (animasyonlu) | Meshy Pro ile üretildi (Ekim 2026); `gltf-transform simplify` ile sadeleştirildi (Kasım 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
+| assets/models/engeller/turist_gosterme.glb | 3D model (animasyonlu) | Meshy Pro ile üretildi (Ekim 2026); `gltf-transform simplify` ile sadeleştirildi (Kasım 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
+| assets/models/engeller/turist_selfie.glb | 3D model (animasyonlu) | Meshy Pro ile üretildi (Ekim 2026); `gltf-transform simplify` ile sadeleştirildi (Kasım 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
+| assets/models/engeller/hamal.glb | 3D model (animasyonlu) | Meshy Pro ile üretildi (Ekim 2026); `gltf-transform simplify` ile sadeleştirildi (Kasım 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
 | assets/models/engeller/hamal_yuk.glb | 3D model | Meshy Pro ile üretildi (Ekim 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
 | assets/models/engeller/tepsi.glb | 3D model | Meshy Pro ile üretildi (Ekim 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
 | assets/models/engeller/cuval.glb | 3D model | Meshy Pro ile üretildi (Ekim 2026) | Yusuf Yalçınkaya (Meshy AI ile) | Özel lisans (Meshy Pro) | Hayır |
