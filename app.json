@@ -8,9 +8,11 @@
     "scheme": "carsikackini",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.carsikackini.oyun",
       "icon": "./assets/images/icon.png"
     },
     "android": {
+      "package": "com.carsikackini.oyun",
       "adaptiveIcon": {
         "backgroundColor": "#A8322D",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
