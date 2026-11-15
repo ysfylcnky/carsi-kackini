@@ -1,6 +1,6 @@
 import { router, Stack } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -37,6 +37,14 @@ export default function Oyun() {
     // "oynuyor"da çalışıp oyunu yeniden bitirmesin.
     setTur((t) => t + 1);
   }
+
+  // Uygulama arka plana gidince (ya da bildirim perdesi inince) oyun kendiliğinden durur.
+  useEffect(() => {
+    const abone = AppState.addEventListener('change', (s) => {
+      if (s !== 'active' && useOyun.getState().durum === 'oynuyor') useOyun.getState().durdur();
+    });
+    return () => abone.remove();
+  }, []);
 
   // Müzik yol hızıyla hızlanır; saniyede bir yeter. Ref effect içinde, her seferinde yeniden okunur.
   useEffect(() => {
