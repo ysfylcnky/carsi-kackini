@@ -142,7 +142,7 @@ export function Oyuncu({ girdi, kosu, kup }: { girdi: RefObject<Girdi>; kosu: Re
     // Uçan halı: süre boyunca yükselir, bitince yavaşça iner. Uçarken zıplama ve kayma yok.
     const hedefUcus = k.guc.ucan_hali > 0 ? UCAN_HALI.yukseklik : 0;
     k.ucus += (hedefUcus - k.ucus) * (1 - Math.exp(-UCAN_HALI.yukselme * dt));
-    if (hedefUcus === 0 && k.ucus < 0.02) k.ucus = 0;
+    if (hedefUcus === 0) k.ucus = Math.max(0, k.ucus - UCAN_HALI.inisHizi * dt);
     if (k.ucus > 0) {
       g.zipla = g.egil = false;
       h.havada = false;
@@ -195,8 +195,9 @@ export function Oyuncu({ girdi, kosu, kup }: { girdi: RefObject<Girdi>; kosu: Re
     // 1 - e^(-hız·delta): kare hızından bağımsız lerp oranı.
     p.x += (SERITLER[g.serit] - p.x) * (1 - Math.exp(-SERIT_GECIS_HIZI * dt));
 
-    // Halının üstünde koşmaz, ayakta durur.
-    const istenen: Klip = k.ucus > 0 ? 'bekleme' : h.havada ? 'ziplama' : h.egilmeKalan > 0 ? 'kayma' : 'kosma';
+    // Halının üstünde koşmaz, ayakta durur; inerken yere yaklaşınca koşmaya başlar.
+    const halida = k.ucus > 0 && (hedefUcus > 0 || k.ucus > UCAN_HALI.kosmaYuksekligi);
+    const istenen: Klip = halida ? 'bekleme' : h.havada ? 'ziplama' : h.egilmeKalan > 0 ? 'kayma' : 'kosma';
     if (istenen !== klip.current) gec(istenen);
 
     // Koşma klibi yol hızlandıkça hızlanır; sendelerken (sürtünmeden hemen sonra) adımlar yavaşlar.

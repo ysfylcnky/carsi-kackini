@@ -153,7 +153,9 @@ export const yanipSonme = (kalan: number) =>
 // ortasının üst yüzeyi model merkezinden ~5 cm aşağıda; model ayağın bu kadar üstüne konur, ayak yüzeye ~2 cm gömülür (m).
 // Uçan halıda denge duruşu (kodla, bekleme klibinin üstüne). rad; hiz: yalpalama sıklığı (rad/sn).
 export const DENGE = { kol: 1.2, kolSalla: 0.35, bel: 0.15, hiz: 3 };
-export const UCAN_HALI = { yukseklik: 2.6, yukselme: 3, kamera: 0.6, inisPayi: 1.5, boy: 1.7, ust: 0.03, dalga: 0.08 };
+// inisHizi: inişte en az bu hızla alçalır (m/sn), yoksa üstel iniş yerin hemen üstünde uzun sürüyordu;
+// kosmaYuksekligi: inerken bu yüksekliğin altında koşmaya başlar (m).
+export const UCAN_HALI = { yukseklik: 2.6, yukselme: 3, inisHizi: 1.5, kosmaYuksekligi: 0.5, kamera: 0.6, inisPayi: 1.5, boy: 1.7, ust: 0.03, dalga: 0.08 };
 // Nazar boncuğu takılıyken oyuncunun çevresinde döner. Bir çarpmayı affedince çarpılan engel patlar:
 // parçalar saçılır (parcaSure sn), parıltı patlama.boy m'ye büyüyüp patlama.sure sn'de söner.
 export const NAZAR = {
