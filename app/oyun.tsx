@@ -11,6 +11,7 @@ import { yeniKosu } from '@/oyun/Yol';
 import { muzikTemposu } from '@/ses/ses';
 import { HUD } from '@/ui/HUD';
 import { useOyun } from '@/store/oyun';
+import { FONT } from '@/ui/fontlar';
 
 export default function Oyun() {
   const durum = useOyun((s) => s.durum);
@@ -135,13 +136,13 @@ const stiller = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  duraklatYazi: { fontSize: 20, fontWeight: 'bold', color: '#fff' },
+  duraklatYazi: { fontFamily: FONT.kalin, fontSize: 20, color: '#fff' },
   perde: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center', gap: 32 },
-  baslik: { fontSize: 32, fontWeight: 'bold', color: '#E3B23C' },
+  baslik: { fontFamily: FONT.baslik, fontSize: 32, color: '#E3B23C' },
   buton: { backgroundColor: '#A8322D', paddingHorizontal: 48, paddingVertical: 16, borderRadius: 12 },
-  butonYazi: { fontSize: 24, fontWeight: 'bold', color: '#fff' },
+  butonYazi: { fontFamily: FONT.kalin, fontSize: 24, color: '#fff' },
   ikincilButon: { backgroundColor: '#1F6FA8' },
-  skor: { fontSize: 48, fontWeight: 'bold', color: '#fff' },
-  ayrinti: { fontSize: 18, color: '#E8D9B5' },
-  yeniRekor: { fontSize: 28, fontWeight: 'bold', color: '#fff', backgroundColor: '#1F6FA8', paddingHorizontal: 16, paddingVertical: 4, borderRadius: 8 },
+  skor: { fontFamily: FONT.kalin, fontSize: 48, color: '#fff' },
+  ayrinti: { fontFamily: FONT.govde, fontSize: 18, color: '#E8D9B5' },
+  yeniRekor: { fontFamily: FONT.kalin, fontSize: 28, color: '#fff', backgroundColor: '#1F6FA8', paddingHorizontal: 16, paddingVertical: 4, borderRadius: 8 },
 });

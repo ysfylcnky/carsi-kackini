@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { type Ayarlar, useOyun } from '@/store/oyun';
+import { FONT } from '@/ui/fontlar';
 
 const SATIRLAR: [keyof Ayarlar, string][] = [
   ['muzik', 'Müzik'],
@@ -41,9 +42,9 @@ export default function AyarlarEkrani() {
 
 const stiller = StyleSheet.create({
   kap: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#3B2A20', gap: 24 },
-  baslik: { fontSize: 32, fontWeight: 'bold', color: '#E3B23C', marginBottom: 8 },
+  baslik: { fontFamily: FONT.baslik, fontSize: 32, color: '#E3B23C', marginBottom: 8 },
   satir: { width: 260, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  yazi: { fontSize: 20, color: '#E8D9B5' },
+  yazi: { fontFamily: FONT.govde, fontSize: 20, color: '#E8D9B5' },
   buton: { marginTop: 16, backgroundColor: '#A8322D', paddingHorizontal: 48, paddingVertical: 16, borderRadius: 12 },
-  butonYazi: { fontSize: 24, fontWeight: 'bold', color: '#fff' },
+  butonYazi: { fontFamily: FONT.kalin, fontSize: 24, color: '#fff' },
 });
