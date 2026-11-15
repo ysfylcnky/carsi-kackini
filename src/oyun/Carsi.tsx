@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import {
   AdditiveBlending,
   BackSide,
+  BoxGeometry,
   type BufferGeometry,
   CylinderGeometry,
   DoubleSide,
@@ -60,7 +61,28 @@ const KEMER = {
   derinlik: 0.5, // z'de (m)
   dokuBoyu: 2.5, // ahşap dokusunun bir tekrarı kemer boyunca (m)
   dokuEni: 0.6, // ve kalınlık / derinlik yönünde (m)
+  konsol: { cikma: 0.55, yuk: 0.22, derinlik: 0.65 }, // ayağın altındaki konsol (m)
 };
+// Doku koordinatlarını konumdan yeniden yazar: parçalar aynı kurala uyunca doku birleşim yerinde kesintisiz.
+function uvYaz(geo: BufferGeometry, uvBul: (x: number, y: number, z: number) => [number, number]) {
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) geo.attributes.uv.setXY(i, ...uvBul(p.getX(i), p.getY(i), p.getZ(i)));
+  return geo;
+}
+// Kemerin iki ucunda dükkân üstünden kemer başına inen ahşap ayak ve altında konsol: kemer duvara oturur.
+// Damar dikey (u = yükseklik).
+function kemerAyaklari() {
+  const { kalinlik, derinlik, konsol, dokuBoyu, dokuEni } = KEMER;
+  const ayakYuk = kemerBasi - dukkanYuk;
+  const kutu = (en: number, yuk: number, der: number, x: number, y: number) =>
+    new BoxGeometry(en, yuk, der).toNonIndexed().translate(x, y, 0);
+  return [1, -1].flatMap((yon) =>
+    [
+      kutu(kalinlik, ayakYuk, derinlik, yon * (duvarX - kalinlik / 2), dukkanYuk + ayakYuk / 2),
+      kutu(konsol.cikma, konsol.yuk, konsol.derinlik, yon * (duvarX - konsol.cikma / 2), dukkanYuk + konsol.yuk / 2),
+    ].map((g) => uvYaz(g, (x, y, z) => [y / dokuBoyu, (Math.abs(x) + z) / dokuEni])),
+  );
+}
 // Merkezi kemer çemberinin merkezi; a0 → a1 açı aralığında (0 = sağ duvar) halka dilimi.
 function kemerBlogu(a0: number, a1: number) {
   const ic = duvarX - KEMER.kalinlik;
@@ -69,17 +91,11 @@ function kemerBlogu(a0: number, a1: number) {
   sekil.absarc(0, 0, dis, a0, a1, false);
   sekil.absarc(0, 0, ic, a1, a0, true);
   const geo = new ExtrudeGeometry(sekil, { depth: KEMER.derinlik, bevelEnabled: false, curveSegments: 2 }).translate(0, 0, -KEMER.derinlik / 2);
-  // Doku koordinatı: u yay boyunca (damar kemeri izler), v yarıçap + derinlik (ön yüzde biri, iç yüzde
-  // diğeri değişir). Dilimler aynı formülü kullandığı için doku dilim sınırında kesintisiz sürer.
-  const p = geo.attributes.position;
-  const uv = geo.attributes.uv;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i);
-    const y = p.getY(i);
-    const r = Math.hypot(x, y);
-    uv.setXY(i, (Math.atan2(y, x) * duvarX) / KEMER.dokuBoyu, (r - ic + p.getZ(i) + KEMER.derinlik / 2) / KEMER.dokuEni);
-  }
-  return geo;
+  // u yay boyunca (damar kemeri izler), v yarıçap + derinlik (ön yüzde biri, iç yüzde diğeri değişir).
+  return uvYaz(geo, (x, y, z) => [
+    (Math.atan2(y, x) * duvarX) / KEMER.dokuBoyu,
+    (Math.hypot(x, y) - ic + z + KEMER.derinlik / 2) / KEMER.dokuEni,
+  ]);
 }
 // Dükkân önü süsleri: her duvarda parça başına (8 dükkân) 1 tane, karşılıklı gelmez.
 // i = parçadaki dükkân sırası; sol 1 = halıcı, sağ 4 = baharatçı ((4 + 2) % 4).
@@ -255,17 +271,19 @@ export function useCarsiParcasi() {
       new MeshBasicMaterial({ map: tavanDokusu, side: BackSide }),
     );
 
-    // Kemerler: bütün dilimler tek geometri, tek ahşap malzeme.
+    // Kemerler ve ayakları: hepsi tek geometri, tek ahşap malzeme. Işıksız: alt yüzler kararmasın, doku olduğu gibi görünsün.
     ahsapDokusu.colorSpace = SRGBColorSpace;
     ahsapDokusu.wrapS = ahsapDokusu.wrapT = RepeatWrapping;
     ahsapDokusu.anisotropy = anisotropi;
     const kemerGeolari: BufferGeometry[] = [];
     const bloklar = Array.from({ length: KEMER.blok }, (_, b) => kemerBlogu((Math.PI * b) / KEMER.blok, (Math.PI * (b + 1)) / KEMER.blok));
+    const ayaklar = kemerAyaklari();
     for (let i = 0; i < DUKKAN_SAYISI; i += KEMER.aralik) {
       const z = PARCA_UZUNLUGU / 2 - i * dukkanGen;
       for (const blok of bloklar) kemerGeolari.push(blok.clone().translate(0, kemerBasi, z));
+      for (const ayak of ayaklar) kemerGeolari.push(ayak.clone().translate(0, 0, z));
     }
-    ekle(kemerGeolari, new MeshLambertMaterial({ map: ahsapDokusu }));
+    ekle(kemerGeolari, new MeshBasicMaterial({ map: ahsapDokusu }));
 
     return parca;
   }, [dokular, tavanDokusu, zeminDokusu, ahsapDokusu, dukkanGltflari, modeller, anisotropi]);

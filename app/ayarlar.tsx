@@ -36,7 +36,7 @@ export default function AyarlarEkrani() {
       <Pressable style={stiller.buton} onPress={() => router.back()}>
         <Text style={stiller.butonYazi}>Geri</Text>
       </Pressable>
-      <Text style={stiller.atif}>Menü müziği: "Ibn Al-Noor" Kevin MacLeod (incompetech.com), CC BY 4.0</Text>
+      <Text style={stiller.atif}>Menü müziği: “Ibn Al-Noor” Kevin MacLeod (incompetech.com), CC BY 4.0</Text>
     </View>
   );
 }

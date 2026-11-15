@@ -11,7 +11,7 @@ from PIL import Image
 
 KOK = Path(__file__).resolve().parent.parent
 EN, BOY = 512, 128
-KOYU, ACIK = np.array([74, 44, 24]), np.array([150, 98, 56])
+KOYU, ACIK = np.array([150, 98, 52]), np.array([236, 196, 140])  # açık meşe tonları
 
 
 def main():
@@ -24,7 +24,7 @@ def main():
     # İnce lifler: her satıra rastgele ton (yatayda uzun, yavaş değişen); ahşabın asıl dokusu bunlar.
     satir = rng.normal(0, 1, BOY)
     lif = satir[:, None] * (0.75 + 0.25 * np.sin(2 * np.pi * (2 * x) + satir[:, None] * 3))
-    t = np.clip(0.5 + 0.16 * halka + 0.14 * lif, 0, 1)[..., None]
+    t = np.clip(0.55 + 0.26 * halka + 0.14 * lif, 0, 1)[..., None]
     renk = KOYU + (ACIK - KOYU) * t
     Image.fromarray(renk.astype(np.uint8), "RGB").save(KOK / "assets/textures/ahsap.jpg", quality=88)
     print("ahsap.jpg üretildi")
