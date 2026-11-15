@@ -8,7 +8,7 @@
 - [ ] Menü müziğini değiştir (Desert loop ve Fool's Philosophy beğenilmedi; kullanıcı da parça önerebilir).
 - [x] İnsan engel modellerini sadeleştir (`npx @gltf-transform/cli simplify`, kullanıcı izni gerekli): çaycı 15,5k, diğerleri ~8k üçgen → toplam ~170k'ya.
 - [ ] Telefonda doğrula: sessiz modda ve kulaklıkla ses düzgün; ayarlar uygulama yeniden açılınca korunuyor.
-- [ ] expo-doctor: 11 Expo paketinde yama sürümü farkı → `npx expo install --check`.
+- [x] expo-doctor: 11 Expo paketinde yama sürümü farkı → `npx expo install --check`.
 
 - [x] Ana menü: arka planda yavaş akan çarşı sahnesi, logo, "Oyna", "Ayarlar", "Nasıl oynanır", rekor.
 - [x] Nasıl oynanır ekranı (3-4 kart, kaydırma hareketleri).
