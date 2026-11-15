@@ -98,7 +98,7 @@ function gorunusKur(tip: EngelTipi, model: Mesh, hale: SpriteMaterial) {
 // Nesne havuzu: sabit sayıda engel grubu. Her grupta her eşya görünüşü hazır bekler, konunca biri açılır.
 // Boştaki grup gizli bekler; yeni satır gelince yolun ucuna konur, oyuncuyu geçince yine gizlenir.
 // Tam boy engelin insanı ayrı havuzdan gelir (iskeletli model ağır): boştaki biri gruba eklenir,
-// engel gizlenince havuza döner. Grubun userData'sı: tip, surtuldu, insan.
+// engel gizlenince havuza döner. Grubun userData'sı: tip, surtuldu, seslendi (çaycı), insan.
 // liste: havuzdaki engel grupları; Kovalayan okur (halıcı üstünden atlar / altından geçer).
 type Props = {
   kosu: RefObject<Kosu>;
@@ -162,6 +162,7 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy, guc, liste }: Props) {
     kutu.position.set(SERITLER[serit], o.alt + o.yuk / 2, z);
     if (tip === 'lamba') kutu.getObjectByName('gergi')!.position.x = -SERITLER[serit];
     kutu.userData.surtuldu = false;
+    kutu.userData.seslendi = false;
     kutu.userData.tip = tip;
     kutu.visible = true;
   }
@@ -269,6 +270,11 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy, guc, liste }: Props) {
       const ilerle = adim + (yurur ? ENGEL_INSAN.cayciYurume * dt : 0);
       kutu.position.z += ilerle;
       const oncekiZ = kutu.position.z - ilerle;
+      // Çaycı yaklaşınca bir kez seslenir.
+      if (yurur && !kutu.userData.seslendi && kutu.position.z > -ENGEL_INSAN.cayiSesi * (kosu.current.hiz + ENGEL_INSAN.cayciYurume)) {
+        kutu.userData.seslendi = true;
+        olay('cayci');
+      }
       // Uçan halıdayken (inerken de) çarpışma yok.
       if (kosu.current.ucus === 0 && !kutu.userData.surtuldu && carpisiyor(oyuncu.current, kutu, oncekiZ)) {
         // Nazar boncuğu her türlü çarpmayı bir kez affeder: engel patlayarak yok olur.

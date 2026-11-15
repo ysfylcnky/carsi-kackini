@@ -79,7 +79,8 @@ export type EngelTipi = keyof typeof ENGEL_TIPLERI;
 // Tam boy engel insanları (Meshy, 1,7 m, oyuncuya bakar). Her insandan bir kopya var: yolda aynı insan
 // iki kez görünmez, hepsi yoldaysa tam boy engel konmaz. Hamalın yükü sırt kemiğinin arkasına, çaycının
 // askılı tepsisi sapından eline bağlanır (m). Çaycı oyuncuya doğru yürür (m/sn, yol hızına eklenir).
-export const ENGEL_INSAN = { yukGeri: 0.45, yukYukari: 0.1, tepsiSap: 0.03, cayciYurume: 1.2 };
+// cayiSesi: çaycı oyuncuya bu kadar sn kala "Abi bi çay iç!" der (hızdan bağımsız, bir kez).
+export const ENGEL_INSAN = { yukGeri: 0.45, yukYukari: 0.1, tepsiSap: 0.03, cayciYurume: 1.2, cayiSesi: 1.6 };
 // Fotoğrafçı ve selfieci turistin telefonu (kodla kutu, m) ve flaşı: aralik sn'de bir patlar,
 // sure sn'de söner; boy parıltının en büyük hâli (m). Parıltı üstüne geldiği rengi açar (toplamalı karışım).
 export const TELEFON = { en: 0.075, boy: 0.15, kalinlik: 0.012, renk: '#1E1E24' };
