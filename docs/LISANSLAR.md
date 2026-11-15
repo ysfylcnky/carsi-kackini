@@ -31,7 +31,7 @@ Projeye giren her dış varlık (model, doku, ses, müzik, font) buraya yazılı
 | assets/textures/dukkanlar/dukkan_lambaci.jpg | Doku | `docs/konsept/dukkanlar.png` → `scripts/dokulari-hazirla.py` ile hazırlandı; görsel yapay zekâ aracıyla üretildi (Ekim 2026) | Yusuf Yalçınkaya (yapay zekâ ile) | Kendi üretimi (yapay zekâ çıktısı) | Hayır |
 | assets/textures/tavan_iznik.jpg | Doku | `docs/konsept/tavan_iznik.png` → `scripts/dokulari-hazirla.py` ile hazırlandı; görsel yapay zekâ aracıyla üretildi (Ekim 2026) | Yusuf Yalçınkaya (yapay zekâ ile) | Kendi üretimi (yapay zekâ çıktısı) | Hayır |
 | assets/textures/zemin_tas.jpg | Doku | `docs/konsept/zemin_tas.png` → `scripts/dokulari-hazirla.py` ile hazırlandı; görsel yapay zekâ aracıyla üretildi (Ekim 2026) | Yusuf Yalçınkaya (yapay zekâ ile) | Kendi üretimi (yapay zekâ çıktısı) | Hayır |
-| assets/sounds/altin.wav | Ses efekti | `scripts/ses-uret.py` ile kodla sentezlendi | Yusuf Yalçınkaya | Kendi üretimi | Hayır |
+| assets/sounds/altin.wav, yanma.wav | Ses efekti | `scripts/ses-uret.py` ile kodla sentezlendi (yanma: telli çalgı sentezi + düm) | Yusuf Yalçınkaya | Kendi üretimi | Hayır |
 | assets/sounds/ziplama.wav | Ses efekti | [OpenGameArt "Male Grunt/Yelling sounds"](https://opengameart.org/content/male-gruntyelling-sounds) `1yell16.wav` → 0,53–0,86 sn kesilip söndürüldü (nefesli "hıh") | HaelDB | CC0 (OGA-BY 3.0 ile çift lisans) | Hayır |
 | assets/sounds/kayma.wav | Ses efekti | [Kenney RPG Audio](https://kenney.nl/assets/rpg-audio) `cloth1.ogg` → wav | Kenney | CC0 | Hayır |
 | assets/sounds/sendeleme.wav | Ses efekti | [Kenney Impact Sounds](https://kenney.nl/assets/impact-sounds) `impactSoft_heavy_000.ogg` → wav | Kenney | CC0 | Hayır |

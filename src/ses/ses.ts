@@ -22,6 +22,7 @@ const EFEKTLER = {
   cayci: require('../../assets/sounds/cayci.wav'),
   // Yakalanınca oyuncunun (turist) çığlığı; çarpılan insanın çığlığıyla aynı anda çalabilsin diye ayrı çalarlar.
   yakalanma: require('../../assets/sounds/ciglik_erkek1.wav'),
+  yanma: require('../../assets/sounds/yanma.wav'), // yakalanma sahnesinin hüzünlü ezgisi
 };
 const MUZIKLER = {
   menu: require('../../assets/music/menu.mp3'),
@@ -63,6 +64,8 @@ let sonAltinTitresimi = 0;
 // Menü parçası kayıtta oyun parçasından ~2 kat yüksek: ses düzeyi buna göre kısık.
 const MUZIK_AYARI = { ses: { menu: 0.22, oyun: 0.6 }, oyunHizi: { ilk: 1, son: 1.15 }, tempoAdimi: 0.05 };
 
+const YANMA_GECIKMESI = 250; // ms
+
 type Efekt = { calarlar: AudioPlayer[]; sira: number };
 let efektler: Record<Olay, Efekt> | null = null;
 let tempo = 0; // oyun müziğinin şu anki hızı
@@ -92,6 +95,8 @@ export function sesiHazirla() {
   muzigiAyarla();
   useOyun.subscribe((s, onceki) => {
     if (s.durum !== onceki.durum || s.ayarlar.muzik !== onceki.ayarlar.muzik) muzigiAyarla(onceki.durum);
+    // Yakalanınca müzik susar; çarpma ve çığlığın hemen ardından kısa "yandın" ezgisi çalar.
+    if (s.durum === 'yakalandi' && onceki.durum !== 'yakalandi') setTimeout(() => olay('yanma'), YANMA_GECIKMESI);
   });
 }
 
