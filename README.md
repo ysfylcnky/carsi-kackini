@@ -65,7 +65,7 @@ Telefonda bağımsız çalıştırma için: [docs/TELEFONDA-CALISTIRMA.md](docs/
 
 ## Kaynaklar
 
-Müzik: "Mystery Bazaar" (menü) ve "Desert City" (oyun), Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tüm model, ses ve fontlar: [docs/LISANSLAR.md](docs/LISANSLAR.md)
+Müzik: "Life of Riley" (menü) ve "Jalandhar" (oyun), Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tüm model, ses ve fontlar: [docs/LISANSLAR.md](docs/LISANSLAR.md)
 
 ## Teknik notlar
 
