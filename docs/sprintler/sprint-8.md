@@ -10,8 +10,8 @@
 - [ ] Telefonda doğrula: sessiz modda ve kulaklıkla ses düzgün; ayarlar uygulama yeniden açılınca korunuyor.
 - [ ] expo-doctor: 11 Expo paketinde yama sürümü farkı → `npx expo install --check`.
 
-- [ ] Ana menü: arka planda yavaş akan çarşı sahnesi, logo, "Oyna", "Ayarlar", "Nasıl oynanır", rekor.
-- [ ] Nasıl oynanır ekranı (3-4 kart, kaydırma hareketleri).
+- [x] Ana menü: arka planda yavaş akan çarşı sahnesi, logo, "Oyna", "Ayarlar", "Nasıl oynanır", rekor.
+- [x] Nasıl oynanır ekranı (3-4 kart, kaydırma hareketleri).
 - [ ] Uygulama ikonu ve açılış ekranı (splash).
 - [x] Font: başlık ve gövde fontları (`docs/TASARIM.md`).
 - [ ] Performans turu: bellek, FPS, açılış süresi, model boyutları.

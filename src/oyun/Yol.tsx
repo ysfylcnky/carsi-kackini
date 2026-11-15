@@ -36,7 +36,8 @@ export const yeniKosu = (): Kosu => ({
 
 // Nesne havuzu: sabit sayıda yol parçası. Her kare hepsi oyuncuya doğru kayar;
 // kameranın arkasına geçen parça yeni oluşturulmaz, dizinin en önüne taşınır.
-export function Yol({ kosu }: { kosu: RefObject<Kosu> }) {
+// akis verilirse (ana menü) yol oyun durumundan bağımsız bu sabit hızla (m/sn) akar.
+export function Yol({ kosu, akis }: { kosu: RefObject<Kosu>; akis?: number }) {
   const parcalar = useRef<Group[]>([]);
   const cizgiGeo = useMemo(() => new BoxGeometry(0.12, 0.02, 1.5), []);
   const cizgiMalz = useMemo(() => new MeshStandardMaterial({ color: RENKLER.cizgi }), []);
@@ -44,11 +45,14 @@ export function Yol({ kosu }: { kosu: RefObject<Kosu> }) {
   const carsiKopyalari = useMemo(() => Array.from({ length: PARCA_SAYISI }, () => carsi.clone()), [carsi]);
 
   useFrame((_, delta) => {
-    if (useOyun.getState().durum !== 'oynuyor') return; // duraklatınca yol durur
     const dt = Math.min(delta, MAKS_DELTA);
     const k = kosu.current;
-    k.hiz = Math.min(KOSU.maksHiz, k.hiz + KOSU.ivme * dt);
-    k.mesafe += k.hiz * dt;
+    if (akis !== undefined) k.hiz = akis;
+    else {
+      if (useOyun.getState().durum !== 'oynuyor') return; // duraklatınca yol durur
+      k.hiz = Math.min(KOSU.maksHiz, k.hiz + KOSU.ivme * dt);
+      k.mesafe += k.hiz * dt;
+    }
 
     for (const parca of parcalar.current) {
       parca.position.z += k.hiz * dt;

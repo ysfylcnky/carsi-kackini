@@ -199,6 +199,8 @@ export const YAKALANMA = {
   sevincSure: 1.8, // sn; sevinçten sonra sonuç ekranı açılır
 };
 
+export const MENU_AKISI = 3; // ana menünün arkasındaki çarşının akış hızı (m/sn)
+
 export const KAMERA = {
   yukseklik: 3.5,
   geriMesafe: 6, // oyuncunun ne kadar arkasında
