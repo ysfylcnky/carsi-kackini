@@ -19,6 +19,8 @@ const EFEKTLER = {
   ciglik_erkek2: require('../../assets/sounds/ciglik_erkek2.wav'),
   ciglik_kadin: require('../../assets/sounds/ciglik_kadin.wav'),
   cayci: require('../../assets/sounds/cayci.wav'),
+  // Yakalanınca oyuncunun (turist) çığlığı; çarpılan insanın çığlığıyla aynı anda çalabilsin diye ayrı çalarlar.
+  yakalanma: require('../../assets/sounds/ciglik_erkek1.wav'),
 };
 const MUZIKLER = {
   menu: require('../../assets/music/menu.mp3'),
@@ -37,6 +39,7 @@ const SES_DUZEYI: Partial<Record<Olay, number>> = {
   ciglik_erkek2: 0.45,
   ciglik_kadin: 0.45,
   cayci: 0.8,
+  yakalanma: 0.7,
 };
 // Her efektin birkaç çaları sırayla çalar: art arda gelen aynı ses öncekini kesmez.
 const CALAR_SAYISI = 3;
@@ -110,8 +113,9 @@ export function olay(ad: Olay) {
   Haptics.impactAsync(stil).catch(() => {});
 }
 
-// Oynarken oyun müziği; menüde, yakalanınca ve sonuç ekranında menü müziği; duraklatınca ikisi de susar.
-const CALAR: Partial<Record<Durum, Muzik>> = { menu: 'menu', oynuyor: 'oyun', yakalandi: 'menu', bitti: 'menu' };
+// Oynarken oyun müziği; menüde ve sonuç ekranında menü müziği. Duraklatınca ve yakalanma sahnesinde
+// ikisi de susar: çarpma ve çığlık duyulsun.
+const CALAR: Partial<Record<Durum, Muzik>> = { menu: 'menu', oynuyor: 'oyun', bitti: 'menu' };
 function muzigiAyarla(onceki?: Durum) {
   if (!muzikler) return;
   const { durum, ayarlar } = useOyun.getState();

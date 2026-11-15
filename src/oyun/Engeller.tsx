@@ -289,6 +289,7 @@ export function Engeller({ kosu, girdi, oyuncu, altinKoy, guc, liste }: Props) {
         if (!yandanMi(oyuncu.current, kutu, oncekiZ) || kosu.current.kovalama > 0) {
           tepkiVer(kutu);
           olay('carpma');
+          olay('yakalanma');
           useOyun.getState().bitir(kosu.current.mesafe, kosu.current.altin);
           return;
         }
