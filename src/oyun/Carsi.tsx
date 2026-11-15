@@ -61,7 +61,9 @@ const KEMER = {
   derinlik: 0.5, // z'de (m)
   dokuBoyu: 2.5, // ahşap dokusunun bir tekrarı kemer boyunca (m)
   dokuEni: 0.6, // ve kalınlık / derinlik yönünde (m)
-  konsol: { cikma: 0.55, yuk: 0.22, derinlik: 0.65 }, // ayağın altındaki konsol (m)
+  kiris: { yuk: 0.28, der: 0.48 }, // kemerlerin oturduğu kiriş: yükseklik, duvardan çıkma (m); kemerden 8 cm taşar
+  pervaz: { yuk: 0.16, der: 0.2 }, // dükkân üstündeki çıta (m)
+  konsol: { cikma: 0.62, yuk: 0.32, derinlik: 0.6 }, // kemer altında kirişi taşıyan konsol (m)
 };
 // Doku koordinatlarını konumdan yeniden yazar: parçalar aynı kurala uyunca doku birleşim yerinde kesintisiz.
 function uvYaz(geo: BufferGeometry, uvBul: (x: number, y: number, z: number) => [number, number]) {
@@ -69,18 +71,30 @@ function uvYaz(geo: BufferGeometry, uvBul: (x: number, y: number, z: number) => 
   for (let i = 0; i < p.count; i++) geo.attributes.uv.setXY(i, ...uvBul(p.getX(i), p.getY(i), p.getZ(i)));
   return geo;
 }
-// Kemerin iki ucunda dükkân üstünden kemer başına inen ahşap ayak ve altında konsol: kemer duvara oturur.
-// Damar dikey (u = yükseklik).
-function kemerAyaklari() {
-  const { kalinlik, derinlik, konsol, dokuBoyu, dokuEni } = KEMER;
-  const ayakYuk = kemerBasi - dukkanYuk;
-  const kutu = (en: number, yuk: number, der: number, x: number, y: number) =>
-    new BoxGeometry(en, yuk, der).toNonIndexed().translate(x, y, 0);
-  return [1, -1].flatMap((yon) =>
+// Kemerler duvar boyunca uzanan ahşap kirişe oturur; her kemerin altında kirişi taşıyan konsol var.
+// Dükkânların üst kenarında ince ahşap pervaz: aradaki taş duvar iki çıta arasında panel gibi durur.
+const kutu = (en: number, yuk: number, der: number, x: number, y: number) =>
+  new BoxGeometry(en, yuk, der).toNonIndexed().translate(x, y, 0);
+const IKI_YAN = [1, -1];
+// Parça başına kirişler (boydan boya). Damar z boyunca; tekrar sayısı tam: parçalar uç uca dikişsiz.
+function duvarKirisleri() {
+  const { kiris, pervaz, dokuBoyu, dokuEni } = KEMER;
+  const tekrar = PARCA_UZUNLUGU / Math.round(PARCA_UZUNLUGU / dokuBoyu);
+  return IKI_YAN.flatMap((yon) =>
     [
-      kutu(kalinlik, ayakYuk, derinlik, yon * (duvarX - kalinlik / 2), dukkanYuk + ayakYuk / 2),
-      kutu(konsol.cikma, konsol.yuk, konsol.derinlik, yon * (duvarX - konsol.cikma / 2), dukkanYuk + konsol.yuk / 2),
-    ].map((g) => uvYaz(g, (x, y, z) => [y / dokuBoyu, (Math.abs(x) + z) / dokuEni])),
+      kutu(kiris.der, kiris.yuk, PARCA_UZUNLUGU, yon * (duvarX - kiris.der / 2), kemerBasi - kiris.yuk / 2),
+      kutu(pervaz.der, pervaz.yuk, PARCA_UZUNLUGU, yon * (duvarX - pervaz.der / 2), dukkanYuk + pervaz.yuk / 2),
+    ].map((g) => uvYaz(g, (x, y, z) => [z / tekrar, (Math.abs(x) + y) / dokuEni])),
+  );
+}
+// Kemer başına iki konsol (kirişin altında). Damar dikey.
+function kemerKonsollari() {
+  const { kiris, konsol, dokuBoyu, dokuEni } = KEMER;
+  return IKI_YAN.map((yon) =>
+    uvYaz(
+      kutu(konsol.cikma, konsol.yuk, konsol.derinlik, yon * (duvarX - konsol.cikma / 2), kemerBasi - kiris.yuk - konsol.yuk / 2),
+      (x, y, z) => [y / dokuBoyu, (Math.abs(x) + z) / dokuEni],
+    ),
   );
 }
 // Merkezi kemer çemberinin merkezi; a0 → a1 açı aralığında (0 = sağ duvar) halka dilimi.
@@ -271,17 +285,17 @@ export function useCarsiParcasi() {
       new MeshBasicMaterial({ map: tavanDokusu, side: BackSide }),
     );
 
-    // Kemerler ve ayakları: hepsi tek geometri, tek ahşap malzeme. Işıksız: alt yüzler kararmasın, doku olduğu gibi görünsün.
+    // Kemerler, kirişler ve konsollar: hepsi tek geometri, tek ahşap malzeme. Işıksız: alt yüzler kararmasın, doku olduğu gibi görünsün.
     ahsapDokusu.colorSpace = SRGBColorSpace;
     ahsapDokusu.wrapS = ahsapDokusu.wrapT = RepeatWrapping;
     ahsapDokusu.anisotropy = anisotropi;
-    const kemerGeolari: BufferGeometry[] = [];
     const bloklar = Array.from({ length: KEMER.blok }, (_, b) => kemerBlogu((Math.PI * b) / KEMER.blok, (Math.PI * (b + 1)) / KEMER.blok));
-    const ayaklar = kemerAyaklari();
+    const konsollar = kemerKonsollari();
+    const kemerGeolari: BufferGeometry[] = duvarKirisleri();
     for (let i = 0; i < DUKKAN_SAYISI; i += KEMER.aralik) {
       const z = PARCA_UZUNLUGU / 2 - i * dukkanGen;
       for (const blok of bloklar) kemerGeolari.push(blok.clone().translate(0, kemerBasi, z));
-      for (const ayak of ayaklar) kemerGeolari.push(ayak.clone().translate(0, 0, z));
+      for (const konsol of konsollar) kemerGeolari.push(konsol.clone().translate(0, 0, z));
     }
     ekle(kemerGeolari, new MeshBasicMaterial({ map: ahsapDokusu }));
 
