@@ -1,6 +1,5 @@
-import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, Vibration, View } from 'react-native';
 
 import { type Ayarlar, useOyun } from '@/store/oyun';
 import { FONT } from '@/ui/fontlar';
@@ -26,7 +25,7 @@ export default function AyarlarEkrani() {
             onValueChange={(acik) => {
               useOyun.getState().ayarDegistir(ad);
               // Titreşim açılınca deneme titreşimi: telefonun titreşimi çalışıyor mu hemen görülür.
-              if (ad === 'titresim' && acik) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
+              if (ad === 'titresim' && acik) Vibration.vibrate(150);
             }}
             trackColor={{ true: '#1F6FA8', false: '#6B5644' }}
             thumbColor="#E8D9B5"

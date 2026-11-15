@@ -1,5 +1,6 @@
 import { type AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
+import { Vibration } from 'react-native';
 
 import { zorlukla } from '@/oyun/sabitler';
 import { type Durum, useOyun } from '@/store/oyun';
@@ -43,13 +44,15 @@ const SES_DUZEYI: Partial<Record<Olay, number>> = {
 };
 // Her efektin birkaç çaları sırayla çalar: art arda gelen aynı ses öncekini kesmez.
 const CALAR_SAYISI = 3;
-const { Light, Medium, Heavy } = Haptics.ImpactFeedbackStyle;
-const TITRESIM: Partial<Record<Olay, Haptics.ImpactFeedbackStyle>> = {
+// Hafif olaylar Haptics ile (kısa tık). iPhone'da "Sistem Dokunuşları" kapalıysa Haptics hiç titremiyor:
+// önemli olaylar (sürtünme, çarpma) bu yüzden klasik titreşimle; sayı ms (Android; iPhone'da sabit ~0,4 sn).
+const { Light, Medium } = Haptics.ImpactFeedbackStyle;
+const TITRESIM: Partial<Record<Olay, Haptics.ImpactFeedbackStyle | number>> = {
   altin: Light,
   guc: Light,
-  sendeleme: Medium,
   nazar: Medium,
-  carpma: Heavy,
+  sendeleme: 150,
+  carpma: 400,
 };
 // ms; lokum çekerken altınlar art arda gelir: titreşim vızıltıya dönmesin.
 const ALTIN_TITRESIM_ARALIGI = 70;
@@ -110,7 +113,8 @@ export function olay(ad: Olay) {
     if (simdi - sonAltinTitresimi < ALTIN_TITRESIM_ARALIGI) return;
     sonAltinTitresimi = simdi;
   }
-  Haptics.impactAsync(stil).catch(() => {});
+  if (typeof stil === 'number') Vibration.vibrate(stil);
+  else Haptics.impactAsync(stil).catch(() => {});
 }
 
 // Oynarken oyun müziği; menüde ve sonuç ekranında menü müziği. Duraklatınca ve yakalanma sahnesinde
