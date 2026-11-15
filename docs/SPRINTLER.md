@@ -13,7 +13,8 @@ Her sprintin görevleri kendi dosyasında: `docs/sprintler/sprint-N.md`
 | 5 | Kapalıçarşı sahnesi (görsel kimlik) | 18 – 24 Kas | ✅ Tamamlandı (bitiş: 2026-10-27) |
 | 6 | Karakterler ve animasyonlar | 25 Kas – 1 Ara | ✅ Tamamlandı (bitiş: 2026-10-28) |
 | 7 | Güçlendirmeler, ses, titreşim | 2 – 8 Ara | ✅ Tamamlandı (bitiş: 2026-10-29) |
-| 8 | Menü, cila, performans, dağıtım | 9 – 15 Ara | 🔄 Devam ediyor |
+| 8 | Menü, cila, performans, dağıtım | 9 – 15 Ara | ✅ Tamamlandı (bitiş: 2026-11-16) |
+| 9 | Teslim hazırlığı: sesler, yüzler, dükkân geçişi | 16 – 22 Ara | ⏳ Bekliyor |
 
 > Teslim tarihi daha erkense Sprint 7 ve 8 birleştirilir; "Kesilebilir" görevler çıkarılır.
 
@@ -33,5 +34,4 @@ Her sprintin görevleri kendi dosyasında: `docs/sprintler/sprint-N.md`
 | Fikir | Hangi sprintte geldi |
 |---|---|
 | three'yi 0.186+ sürümüne yükselt (0.186'daki `process.emitWarning` RN'de çöküyor; R3F/three düzeltince) | 1 |
-| 3D dükkân geçişi (LOD, 32 m) göze batıyor, dükkânlar sıra sıra "patlıyor". Sebep: uzak 2D doku konsept görselden, 3D model Meshy'den; birbirine benzemiyor. Fikir: uzak dokuyu 3D modelin kendi görüntüsünden üret (impostor) ya da yumuşak geçiş (opaklık). Yoğun sis denendi, olmadı | 5 |
 | Lamba gergi çubuğu düz siyah çubuk gibi sırıtıyor; süslü dövme demir tasarımı (model ya da kodda kıvrımlı uçlar) | 5 |
