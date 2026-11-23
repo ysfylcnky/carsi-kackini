@@ -62,7 +62,7 @@ let sonAltinTitresimi = 0;
 // Menüde ve sonuç ekranında sakin menü müziği; oyunda oyun müziği, hız arttıkça hızlanır (perde korunur).
 // Hız değişimi iPhone'da kısa bir takılma yapar: her saniye değil, `tempoAdimi`lık adımlarla değişir.
 // Oyun müziği menüden belirgin yüksek (oyunda efektlerin altında kaybolmasın).
-const MUZIK_AYARI = { ses: { menu: 0.5, oyun: 0.75 }, oyunHizi: { ilk: 1, son: 1.15 }, tempoAdimi: 0.05 };
+const MUZIK_AYARI = { ses: { menu: 0.25, oyun: 0.75 }, oyunHizi: { ilk: 1, son: 1.15 }, tempoAdimi: 0.05 };
 
 const YANMA_GECIKMESI = 250; // ms
 
