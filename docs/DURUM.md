@@ -1,5 +1,57 @@
 # Proje Durumu
 
+## DEVİR NOTU
+
+_2026-11-28. Sprint 8 kapandı (`sprint-8` etiketi), Sprint 9 başlatılmadı; arada `205a2f1` atıldı. Aşağıdaki bölümlerle çelişirse bu not geçerli._
+
+**1. Aktif sprint**
+- Yok. Sıradaki Sprint 9. Hedef: sunuma hazır oyun; Türkçe sesler, arkadaşların yüzleriyle karakterler, göze batmayan çarşı (`docs/sprintler/sprint-9.md`).
+
+**2. Biten görevler**
+- Sprint 9 listesinden: hiçbiri.
+- Sprint arası: menü müziği "Life of Riley" → "Desert City" (`205a2f1`). Menü ses düzeyi 0,5 → 0,25, çünkü parça ~6 dB daha yüksek. Ayarlar atfı, README, LISANSLAR güncel. Telefonda dinlenmedi; ayar `src/ses/ses.ts` `MUZIK_AYARI`.
+
+**3. Yarım kalan görev: engel turistlerine arkadaş yüzleri**
+- Kullanıcı 23 Kasım'da bilgisayarı kapatacağı için iş durdu. Karar verildi, kod yazılmadı, yarım dosya yok.
+- Dokunulacak yerler: `src/oyun/karakterler.ts`, `src/oyun/Engeller.tsx`; modeller `assets/models/engeller/turist_foto | turist_gosterme | turist_selfie.glb`.
+- Kontrol edildi: modellerde `mixamorig:Head` kemiği var (three'de adı `mixamorigHead`), ölçek animasyonu yok → kemiği büyütmek animasyonla çakışmaz.
+- Eksik: 3 arkadaşın önden, düz ışıkta fotoğrafı (arka planı Claude silebilir) ve izinleri (fotoğraflar GitHub'a ve uygulamaya girecek; `LISANSLAR.md`'ye "izinli" yazılacak).
+
+**4. Sıradaki adım**
+- `/sprint 9` çalıştır, planı gösterip onay al.
+
+**5. Sohbette alınan, kodda görünmeyen kararlar**
+- Yüzler **fotoğraf maske** ile: büyütülmüş kafanın önüne, kemiğe bağlı, arka planı silinmiş fotoğraf yüzeyi. Neden: yüz tutarlılığı şart, fotoğraf birebir aynı kalır; büyük kafa komik durur; telefonu yormaz. Yandan düz görünür ama engeller önden gelir. `sprint-9.md`'deki Meshy maddesi bu yüzden eski.
+- Neden gerekli: insan engeller ve yüzleri küçük, kıyafetler sade; hız artınca yolla karışıp zor fark ediliyor.
+- Koyu dış çizgi Claude'un önerisi; kullanıcı henüz onaylamadı.
+- Menü müziği oyun müziğine (Jalandhar) yakın havada ama daha sakin olsun diye Desert City seçildi.
+- Dağıtım sadece kullanıcının iPhone'unda Expo Go; APK'yı kullanıcı istemedi, iPhone build ücretli Apple hesabı gerektiriyor.
+- Çaycı kaydı (`cayci`) kullanıcıdan onaylı, kalacak. Diğer Türkçe kayıtları kullanıcı tek tek yaptırıp `assets/sounds/kayitlar/` içine atacak; şu an orada sadece `cayci.ogg` var.
+
+**6. Denenip vazgeçilenler / yapılmaması gerekenler**
+- Yüz için elenen seçenekler: Meshy image-to-3D (yüzü tam tutturamaz, kredi ve zaman), kafa dokusuna boyama (Meshy dokusu parçalı, Blender'da elle iş). Denenmedi, seçilmedi.
+- Menü müziği olarak beğenilmeyenler: Desert loop, Fool's Philosophy, Ibn Al-Noor (çok yavaş), Mystery Bazaar (esrarengiz), Life of Riley (değiştirilmesi istendi).
+- Desert City'yi oyun müziği yapma: ritmi düşük bulundu. Eski film müziğini geri getirme: telifli.
+- Tavan kemerleri: siyah-beyaz taş, koyu ahşap, duvara inen ayaklar beğenilmedi; şu anki açık meşe + kiriş + konsol "güzel" bulundu, dokunma.
+- Yakalanınca hemen menü müziği başlatma (çarpmayı bastırıyor); "yandın" ezgisi beğenildi, dokunma.
+- iPhone'da önemli titreşimi Haptics'e çevirme (titremiyor, `Vibration` çalışıyor).
+
+**7. Bilinen hatalar**
+- Dükkânlar 2D → 3D "pat" diye geçiyor; kullanıcı "çok ama çok kötü" diyor. `src/oyun/Carsi.tsx`: `LOD_MESAFESI`, `lod.addLevel`.
+- "Oyna"ya basınca sahne kurulurken kısa donma.
+- Oyun sonu çığlığı 0,3 sn, yetersiz (kayıt bekleniyor).
+- Lamba gergi çubuğu düz siyah.
+- Sessiz mod, kulaklık ve ayarların kalıcılığı telefonda doğrulanmadı.
+- Telifli eski müzik Sprint 7 commit'lerinde, git geçmişinde duruyor.
+- Aşağıda "menü Life of Riley" yazan satır eski; doğrusu Desert City.
+
+**8. Commit edilmemiş değişiklikler**
+- Yok. Not yazılmadan önce çalışma alanı temizdi; bu not "Devir notu: Sprint 9 öncesi" commitiyle girdi.
+- Push edilmemiş commit yok: `205a2f1` de bu notla birlikte gönderildi.
+- Git'e girmeyen (`.gitignore`): `assets/models/ham/` (4 ham dükkân modeli, ~90 MB). Sadece bu bilgisayarda; başka bilgisayara geçilirse elle taşınmalı.
+
+---
+
 > Yeni oturumda Claude'un okuduğu **tek ilerleme dosyası.**
 > Her `/sprint-bitir` sonunda **baştan yazılır, sonuna eklenmez.** En fazla ~50 satır.
 > Eski ayrıntılar `docs/sprint-raporlari/` içinde arşivde durur, komutlar onları okumaz.
